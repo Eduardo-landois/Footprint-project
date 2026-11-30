@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ challenge.title }} · Footprint{% endblock %}
+
+{% block content %}
+<h2 class="mb-1">{{ challenge.title }}</h2>
+<p class="text-muted">
+  {{ challenge.start_date }} – {{ challenge.end_date }}
+  {# A challenge has no creator if that user deleted their account #}
+  {% if challenge.creator %}· Created by {{ challenge.creator.username }}{% endif %}
+</p>
+
+<p><strong>Goal:</strong> {{ challenge.goal_miles }} mi</p>
+
+{% if challenge.description %}
+  {# linebreaks keeps the line breaks typed in the description #}
+  {{ challenge.description|linebreaks }}
+{% endif %}
+
+<h4 class="mt-4">Runners ({{ members|length }})</h4>
+<ul class="list-group mb-3">
+  {% for member in members %}
+    <li class="list-group-item">{{ member.username }}</li>
+  {% empty %}
+    <li class="list-group-item text-muted">No one has joined yet.</li>
+  {% endfor %}
+</ul>
+
+<a class="btn btn-outline-secondary" href="{% url 'challenge_list' %}">Back to challenges</a>
+{% endblock %}

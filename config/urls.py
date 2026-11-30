@@ -12,4 +12,6 @@ urlpatterns = [
     path("accounts/", include("django.contrib.auth.urls")),
     # Log, list, edit and delete runs
     path("runs/", include("activities.urls")),
+    # List and view challenges
+    path("challenges/", include("challenges.urls")),
 ]
