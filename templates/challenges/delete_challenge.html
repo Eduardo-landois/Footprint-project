@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+
+{% block title %}Delete challenge · Footprint{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-5">
+    <h2 class="mb-3">Delete this challenge?</h2>
+    <div class="alert alert-danger">
+      {{ challenge.title }} ({{ challenge.start_date }} – {{ challenge.end_date }}).
+      It will be deleted for everyone who joined. This can't be undone.
+    </div>
+
+    <form method="POST">
+      {% csrf_token %}
+      <button class="btn btn-danger" type="submit">Yes, delete it</button>
+      <a class="btn btn-outline-secondary" href="{% url 'challenge_detail' challenge.id %}">Cancel</a>
+    </form>
+  </div>
+</div>
+{% endblock %}

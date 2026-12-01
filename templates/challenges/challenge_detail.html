@@ -27,4 +27,9 @@
 </ul>
 
 <a class="btn btn-outline-secondary" href="{% url 'challenge_list' %}">Back to challenges</a>
+{# Only the organizer who made it, or an admin, sees these #}
+{% if can_edit %}
+  <a class="btn btn-outline-secondary" href="{% url 'edit_challenge' challenge.id %}">Edit</a>
+  <a class="btn btn-outline-danger" href="{% url 'delete_challenge' challenge.id %}">Delete</a>
+{% endif %}
 {% endblock %}

@@ -16,6 +16,11 @@ def is_organizer(user):
     return user.role == User.Role.ORGANIZER or is_admin(user)
 
 
+def can_edit(user, challenge):
+    # Admins can edit any challenge. Organizers can only edit the ones they made.
+    return is_admin(user) or (is_organizer(user) and challenge.creator == user)
+
+
 def check_challenge(title, goal_miles, start_date, end_date):
     # Returns a list of error messages (empty list = everything is fine).
     errors = []
@@ -61,6 +66,7 @@ def challenge_detail(request, challenge_id):
     return render(request, 'challenges/challenge_detail.html', {
         'challenge': challenge,
         'members': members,
+        'can_edit': can_edit(request.user, challenge),  # shows or hides the buttons
     })
 
 
@@ -100,3 +106,63 @@ def add_challenge(request):
         'start_date': start_date,
         'end_date': end_date,
     })
+
+
+@login_required
+def edit_challenge(request, challenge_id):
+    challenge = get_object_or_404(Challenge, id=challenge_id)
+
+    if not can_edit(request.user, challenge):
+        return HttpResponseForbidden("You can't edit this challenge.")
+
+    errors = []
+
+    if request.method == 'POST':
+        title = request.POST.get('title', '').strip()
+        description = request.POST.get('description', '').strip()
+        goal_miles = request.POST.get('goal_miles', '').strip()
+        start_date = request.POST.get('start_date', '').strip()
+        end_date = request.POST.get('end_date', '').strip()
+
+        errors = check_challenge(title, goal_miles, start_date, end_date)
+
+        if not errors:
+            challenge.title = title
+            challenge.description = description
+            challenge.goal_miles = goal_miles
+            challenge.start_date = start_date
+            challenge.end_date = end_date
+            challenge.save()
+            return redirect('challenge_detail', challenge_id=challenge.id)
+    else:
+        # GET: fill the form with the challenge's current details
+        title = challenge.title
+        description = challenge.description
+        goal_miles = challenge.goal_miles
+        start_date = challenge.start_date.isoformat()  # the date box needs "YYYY-MM-DD"
+        end_date = challenge.end_date.isoformat()
+
+    return render(request, 'challenges/edit_challenge.html', {
+        'challenge': challenge,
+        'errors': errors,
+        'title': title,
+        'description': description,
+        'goal_miles': goal_miles,
+        'start_date': start_date,
+        'end_date': end_date,
+    })
+
+
+@login_required
+def delete_challenge(request, challenge_id):
+    challenge = get_object_or_404(Challenge, id=challenge_id)
+
+    if not can_edit(request.user, challenge):
+        return HttpResponseForbidden("You can't delete this challenge.")
+
+    # GET: show an "are you sure?" page. POST: delete it.
+    if request.method == 'POST':
+        challenge.delete()
+        return redirect('challenge_list')
+
+    return render(request, 'challenges/delete_challenge.html', {'challenge': challenge})
