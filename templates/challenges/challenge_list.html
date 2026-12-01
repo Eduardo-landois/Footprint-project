@@ -3,7 +3,13 @@
 {% block title %}Challenges · Footprint{% endblock %}
 
 {% block content %}
-<h2 class="mb-3">Challenges</h2>
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h2 class="mb-0">Challenges</h2>
+  {# Only organizers and admins see this button #}
+  {% if can_create %}
+    <a class="btn btn-primary" href="{% url 'add_challenge' %}">Create a challenge</a>
+  {% endif %}
+</div>
 
 <div class="row g-3">
   {% for challenge in challenges %}

@@ -4,5 +4,6 @@ from . import views
 # These live under /challenges/ (see config/urls.py)
 urlpatterns = [
     path('', views.challenge_list, name='challenge_list'),
+    path('add_challenge/', views.add_challenge, name='add_challenge'),
     path('<int:challenge_id>/', views.challenge_detail, name='challenge_detail'),
 ]
