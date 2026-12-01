@@ -5,6 +5,9 @@ from django.core.exceptions import ValidationError
 from django.http import HttpResponseForbidden
 from django.shortcuts import get_object_or_404, redirect, render
 
+from activities.models import Run
+from django.db.models import Sum
+
 # Always get the user model this way, so it points at our custom accounts.User
 User = get_user_model()
 
@@ -17,7 +20,10 @@ def is_admin(user):
 
 # Home page: home.html shows different content for logged-in users
 def home(request):
-    return render(request, 'home.html')
+    total_distance = 0
+    if request.user.is_authenticated:
+        total_distance = request.user.runs.aggregate(total=Sum('distance'))['total'] or 0
+    return render(request, 'home.html', {'total_distance': total_distance})
 
 
 def signup(request):

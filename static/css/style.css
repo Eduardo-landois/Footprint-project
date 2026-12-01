@@ -1,1 +1,19 @@
 /* Footprint custom styles -- Bootstrap handles most of the layout. */
+.questboard {
+    width: 100%;
+    border: 2px solid #EEF5EF;
+    background-color: #FFFFFF;
+    padding: 20px;
+    border-radius: 10px;
+    margin-top: 20px;
+
+}
+
+.quest_container {
+    width: 100%;
+    border: 2px solid #A9F527;
+    background-color: #EEF5EF;
+    padding: 20px;
+    border-radius: 10px;
+    margin-top: 20px;
+}

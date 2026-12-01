@@ -49,6 +49,80 @@
       </div>
     {% endif %}
   </div>
+<!-- 
+  <div style="height: 15vh; display: flex;
+            align-items: flex-end;
+            justify-content: center;"> -->
+
+
+      <!-- <div class="questboard">
+        <div class="card-body">
+          <h5 class="card-title">Quest Board</h5>
+          <div class="quest_container">
+
+            {% for run in runs %}
+            
+              <div class="quest_square">
+                <p class="card-text">This is the total distance you have walked: {{ total_distance | floatformat:2 }} miles</p>
+              </div>
+
+              <div class="quest_square">
+                <p class="card-text">This is the total distance user: {{ run.user.username }} has run: {{ total_distance | floatformat:2 }} miles</p>
+              </div>
+
+              {% empty %}
+                <p class="card-text">No runs yet.</p>
+              {% endfor %}
+
+
+          </div>
+        </div>
+      </div>
+</div> -->
+
+<div class="questboard">
+
+    <h5>My Runs</h5>
+
+    <!-- First box: Current user -->
+    <div class="quest_square">
+
+        {% for run in my_runs %}
+
+            <p>{{ run.user.username }}</p>
+            <p>{{ run.distance }} miles</p>
+            <p>{{ run.date }}</p>
+
+        {% empty %}
+            <p>You haven't logged any runs.</p>
+
+        {% endfor %}
+
+    </div>
+
+
+    <h5>Community Runs</h5>
+
+    <!-- Second box: Other users -->
+    <div class="quest_square">
+
+        {% for run in other_runs %}
+
+            <p>{{ run.user.username }}</p>
+            <p>{{ run.distance }} miles</p>
+            <p>{{ run.date }}</p>
+
+        {% empty %}
+            <p>No other users have logged runs.</p>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+</div>
+
 {% else %}
   {# Logged out: explain Footprint and point to sign up / log in #}
   <div class="py-5 text-center">
@@ -57,5 +131,9 @@
     <a class="btn btn-primary btn-lg me-2" href="{% url 'signup' %}">Sign up</a>
     <a class="btn btn-outline-secondary btn-lg" href="{% url 'login' %}">Log in</a>
   </div>
+</div>
 {% endif %}
+
+
+
 {% endblock %}
