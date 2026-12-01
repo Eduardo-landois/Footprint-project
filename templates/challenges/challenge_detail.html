@@ -17,6 +17,23 @@
   {{ challenge.description|linebreaks }}
 {% endif %}
 
+{% if ended %}
+  <p><span class="badge text-bg-secondary">This challenge has ended</span></p>
+{% endif %}
+
+{# These are forms, not links, because joining and leaving must be a POST #}
+{% if joined %}
+  <form method="POST" action="{% url 'leave_challenge' challenge.id %}">
+    {% csrf_token %}
+    <button class="btn btn-outline-danger" type="submit">Leave challenge</button>
+  </form>
+{% elif not ended %}
+  <form method="POST" action="{% url 'join_challenge' challenge.id %}">
+    {% csrf_token %}
+    <button class="btn btn-primary" type="submit">Join challenge</button>
+  </form>
+{% endif %}
+
 <h4 class="mt-4">Runners ({{ members|length }})</h4>
 <ul class="list-group mb-3">
   {% for member in members %}

@@ -8,4 +8,6 @@ urlpatterns = [
     path('<int:challenge_id>/', views.challenge_detail, name='challenge_detail'),
     path('<int:challenge_id>/edit/', views.edit_challenge, name='edit_challenge'),
     path('<int:challenge_id>/delete/', views.delete_challenge, name='delete_challenge'),
+    path('<int:challenge_id>/join/', views.join_challenge, name='join_challenge'),
+    path('<int:challenge_id>/leave/', views.leave_challenge, name='leave_challenge'),
 ]

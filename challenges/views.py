@@ -4,6 +4,7 @@ from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required
 from django.http import HttpResponseForbidden
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
 
 from accounts.views import is_admin
 from .models import Challenge
@@ -19,6 +20,12 @@ def is_organizer(user):
 def can_edit(user, challenge):
     # Admins can edit any challenge. Organizers can only edit the ones they made.
     return is_admin(user) or (is_organizer(user) and challenge.creator == user)
+
+
+def has_ended(challenge):
+    # localdate is today's date in our time zone (TIME_ZONE in settings.py).
+    # The end date itself still counts as open.
+    return challenge.end_date < timezone.localdate()
 
 
 def check_challenge(title, goal_miles, start_date, end_date):
@@ -67,6 +74,8 @@ def challenge_detail(request, challenge_id):
         'challenge': challenge,
         'members': members,
         'can_edit': can_edit(request.user, challenge),  # shows or hides the buttons
+        'joined': request.user in members,  # picks the Join or the Leave button
+        'ended': has_ended(challenge),
     })
 
 
@@ -166,3 +175,25 @@ def delete_challenge(request, challenge_id):
         return redirect('challenge_list')
 
     return render(request, 'challenges/delete_challenge.html', {'challenge': challenge})
+
+
+# Join and leave change the database, so they only work with POST
+@login_required
+def join_challenge(request, challenge_id):
+    challenge = get_object_or_404(Challenge, id=challenge_id)
+
+    if request.method == 'POST' and not has_ended(challenge):
+        # add() does nothing if they already joined, so no one is listed twice
+        challenge.members.add(request.user)
+
+    return redirect('challenge_detail', challenge_id=challenge.id)
+
+
+@login_required
+def leave_challenge(request, challenge_id):
+    challenge = get_object_or_404(Challenge, id=challenge_id)
+
+    if request.method == 'POST':
+        challenge.members.remove(request.user)
+
+    return redirect('challenge_detail', challenge_id=challenge.id)
