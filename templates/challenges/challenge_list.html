@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+
+{% block title %}Challenges · Footprint{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h2 class="mb-0">Challenges</h2>
+  {# Only organizers and admins see this button #}
+  {% if can_create %}
+    <a class="btn btn-primary" href="{% url 'add_challenge' %}">Create a challenge</a>
+  {% endif %}
+</div>
+
+<div class="row g-3">
+  {% for challenge in challenges %}
+    <div class="col-md-4">
+      <div class="card h-100">
+        <div class="card-body">
+          <h5 class="card-title">{{ challenge.title }}</h5>
+          <p class="card-text mb-1">Goal: {{ challenge.goal_miles }} mi</p>
+          <p class="card-text text-muted">
+            {{ challenge.start_date }} – {{ challenge.end_date }}<br>
+            {# pluralize adds the "s", unless there is exactly 1 runner #}
+            {{ challenge.members.count }} runner{{ challenge.members.count|pluralize }}
+          </p>
+          <a class="btn btn-primary" href="{% url 'challenge_detail' challenge.id %}">View challenge</a>
+        </div>
+      </div>
+    </div>
+  {% empty %}
+    <p class="text-muted">No challenges yet.</p>
+  {% endfor %}
+</div>
+{% endblock %}
