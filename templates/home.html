@@ -49,77 +49,45 @@
       </div>
     {% endif %}
   </div>
-<!-- 
-  <div style="height: 15vh; display: flex;
-            align-items: flex-end;
-            justify-content: center;"> -->
 
 
-      <!-- <div class="questboard">
-        <div class="card-body">
-          <h5 class="card-title">Quest Board</h5>
-          <div class="quest_container">
+  <div class="questboard">
 
-            {% for run in runs %}
-            
-              <div class="quest_square">
-                <p class="card-text">This is the total distance you have walked: {{ total_distance | floatformat:2 }} miles</p>
-              </div>
+      <h5>My Runs</h5>
 
-              <div class="quest_square">
-                <p class="card-text">This is the total distance user: {{ run.user.username }} has run: {{ total_distance | floatformat:2 }} miles</p>
-              </div>
+      {% comment %}
+      First box: Current user 
+      {% endcomment %}
+      <div class="quest_square">
 
-              {% empty %}
-                <p class="card-text">No runs yet.</p>
-              {% endfor %}
+        <p>  {{ total_distance | floatformat:2 }} miles </p>
 
-
-          </div>
-        </div>
       </div>
-</div> -->
+      
+      
+      <h5>Community Runs</h5>
 
-<div class="questboard">
-
-    <h5>My Runs</h5>
-
-    <!-- First box: Current user -->
-    <div class="quest_square">
-
-        {% for run in my_runs %}
-
-            <p>{{ run.user.username }}</p>
-            <p>{{ run.distance }} miles</p>
-            <p>{{ run.date }}</p>
-
-        {% empty %}
-            <p>You haven't logged any runs.</p>
-
-        {% endfor %}
-
-    </div>
+      {% comment %}
+      Second box: Other users 
+      {% endcomment %}
 
 
-    <h5>Community Runs</h5>
+      {% if other_user %}
+        <div class="quest_square">
+        
+          <p>{{ other_total_distance | floatformat:2 }} miles</p>
+              
+        </div>
+      {% else %}
+        <div class="quest_square">
+          <p>No other users have logged runs yet.</p>
+        </div>
+      {% endif %}
 
-    <!-- Second box: Other users -->
-    <div class="quest_square">
+  </div> 
 
-        {% for run in other_runs %}
 
-            <p>{{ run.user.username }}</p>
-            <p>{{ run.distance }} miles</p>
-            <p>{{ run.date }}</p>
 
-        {% empty %}
-            <p>No other users have logged runs.</p>
-
-        {% endfor %}
-
-    </div>
-
-</div>
 
 </div>
 
