@@ -34,14 +34,32 @@
   </form>
 {% endif %}
 
-<h4 class="mt-4">Runners ({{ members|length }})</h4>
-<ul class="list-group mb-3">
-  {% for member in members %}
-    <li class="list-group-item">{{ member.username }}</li>
-  {% empty %}
-    <li class="list-group-item text-muted">No one has joined yet.</li>
-  {% endfor %}
-</ul>
+<h4 class="mt-4">Leaderboard ({{ members|length }} runner{{ members|length|pluralize }})</h4>
+{% if standings %}
+<div class="table-responsive mb-3">
+  <table class="table align-middle">
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Runner</th>
+        <th>Miles</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in standings %}
+      <tr class="{% if row.user == user %}table-primary{% endif %}">
+        <td>{{ forloop.counter }}</td>
+        <td>{{ row.user.username }}</td>
+        <td>{{ row.miles|floatformat:2 }} / {{ challenge.goal_miles|floatformat:2 }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<p class="text-muted">No one has joined yet.</p>
+{% endif %}
+<p class="text-muted small">Only runs dated between the start and end of the challenge count.</p>
 
 <a class="btn btn-outline-secondary" href="{% url 'challenge_list' %}">Back to challenges</a>
 {# Only the organizer who made it, or an admin, sees these #}
