@@ -138,3 +138,6 @@ def delete_run(request, run_id):
         return redirect('run_list')
 
     return render(request, 'activities/delete_run.html', {'run': run})
+
+
+

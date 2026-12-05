@@ -1,6 +1,7 @@
 from django.urls import path
 from . import views
 
+<<<<<<< HEAD
 # These live under /challenges/ (see config/urls.py)
 urlpatterns = [
     path('', views.challenge_list, name='challenge_list'),
@@ -11,3 +12,8 @@ urlpatterns = [
     path('<int:challenge_id>/join/', views.join_challenge, name='join_challenge'),
     path('<int:challenge_id>/leave/', views.leave_challenge, name='leave_challenge'),
 ]
+=======
+urlpatterns = [
+    path('challenges/', views.quest_board, name='quest_board'),
+]
+>>>>>>> clean-save-before-merge

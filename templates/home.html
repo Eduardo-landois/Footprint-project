@@ -49,6 +49,39 @@
       </div>
     {% endif %}
   </div>
+
+
+
+  <div class="questboard">
+    <h2 class="mb-3">Quest Board</h2>
+    <div class="quest_square">
+
+      <div>
+        <h3>Weekly Distance</h3>
+        <p> Your distance: {{ weekly_distance | floatformat:2 }} miles </p>
+          {{ other_user.username }}'s distance: 
+          {{ other_weekly_distance | floatformat:2 }} miles
+        </p>
+      </div>
+  
+      <div>
+        <h3>Average Speed</h3>
+        <p> Your speed: {{ weekly_speed | floatformat:2 }} mph</p>
+
+        <p> 
+          {{ other_user.username }}'s speed: 
+          {{ other_weekly_speed | floatformat:2 }} mph
+        </p>
+      </div>
+
+    </div>
+  </div>
+
+  
+
+
+</div>
+
 {% else %}
   {# Logged out: explain Footprint and point to sign up / log in #}
   <div class="py-5 text-center">
@@ -57,5 +90,9 @@
     <a class="btn btn-primary btn-lg me-2" href="{% url 'signup' %}">Sign up</a>
     <a class="btn btn-outline-secondary btn-lg" href="{% url 'login' %}">Log in</a>
   </div>
+</div>
 {% endif %}
+
+
+
 {% endblock %}
