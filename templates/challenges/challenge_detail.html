@@ -37,20 +37,30 @@
 <h4 class="mt-4">Leaderboard ({{ members|length }} runner{{ members|length|pluralize }})</h4>
 {% if standings %}
 <div class="table-responsive mb-3">
-  <table class="table align-middle">
+    <table class="table align-middle">
     <thead>
       <tr>
         <th>#</th>
         <th>Runner</th>
         <th>Miles</th>
+        <th style="min-width: 160px;">Progress</th>
       </tr>
     </thead>
     <tbody>
       {% for row in standings %}
       <tr class="{% if row.user == user %}table-primary{% endif %}">
         <td>{{ forloop.counter }}</td>
-        <td>{{ row.user.username }}</td>
+        <td>
+          {{ row.user.username }}
+          {% if row.reached_goal %}<span class="badge text-bg-success ms-1">Goal reached</span>{% endif %}
+        </td>
         <td>{{ row.miles|floatformat:2 }} / {{ challenge.goal_miles|floatformat:2 }}</td>
+        <td>
+          <div class="progress" role="progressbar" aria-label="Progress toward the goal"
+               aria-valuenow="{{ row.percent }}" aria-valuemin="0" aria-valuemax="100">
+            <div class="progress-bar" style="width: {{ row.percent }}%"></div>
+          </div>
+        </td>
       </tr>
       {% endfor %}
     </tbody>
