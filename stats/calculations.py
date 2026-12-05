@@ -1,4 +1,5 @@
 from decimal import Decimal
+from datetime import timedelta
 
 
 def run_seconds(run):
@@ -29,3 +30,26 @@ def summary(runs):
         'longest_run': longest_run,
         'average_pace': format_pace(total_seconds, total_miles),
     }
+
+
+def weekly_miles(runs, today, weeks=8):
+    # Miles run in each of the last `weeks` weeks. Weeks start on Monday,
+    # and each one is labelled with its Monday's date.
+    this_monday = today - timedelta(days=today.weekday())
+    first_monday = this_monday - timedelta(weeks=weeks - 1)
+
+    # Start every week at 0 miles, so weeks with no runs still show up
+    totals = {}
+    for i in range(weeks):
+        totals[first_monday + timedelta(weeks=i)] = Decimal('0')
+
+    # Drop each run into the week it belongs to (runs outside the window are skipped)
+    for run in runs:
+        run_monday = run.date - timedelta(days=run.date.weekday())
+        if run_monday in totals:
+            totals[run_monday] += run.distance
+
+    return [
+        {'label': monday.strftime('%b %d'), 'miles': float(miles)}
+        for monday, miles in totals.items()
+    ]

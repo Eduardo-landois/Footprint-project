@@ -1,7 +1,8 @@
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import render
+from django.utils import timezone
 
-from .calculations import summary
+from .calculations import summary, weekly_miles
 
 
 @login_required
@@ -11,4 +12,5 @@ def dashboard(request):
 
     return render(request, 'stats/dashboard.html', {
         'summary': summary(runs),
+        'weekly': weekly_miles(runs, timezone.localdate()),
     })
