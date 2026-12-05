@@ -1,7 +1,9 @@
 from datetime import date
+from decimal import Decimal
 
 from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required
+from django.db.models import Sum
 from django.http import HttpResponseForbidden
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
@@ -52,6 +54,26 @@ def check_challenge(title, goal_miles, start_date, end_date):
 
     return errors
 
+def get_standings(challenge):
+    # One row per member: their miles inside the challenge dates, ranked high to low.
+    standings = []
+    for member in challenge.members.all():
+        # Only runs dated from the start to the end of the challenge count
+        runs = member.runs.filter(date__gte=challenge.start_date, date__lte=challenge.end_date)
+        # Add up the distances. If they have no runs, the total is None, so use 0 instead.
+        miles = runs.aggregate(total=Sum('distance'))['total'] or Decimal('0')
+        percent = 0
+        if challenge.goal_miles:
+            percent = min(100, int(miles * 100 / challenge.goal_miles))
+        standings.append({
+            'user': member,
+            'miles': miles,
+            'percent': percent,
+            'reached_goal': miles >= challenge.goal_miles,
+        })
+    # Most miles first. Ties are sorted by username so the order is stable.
+    standings.sort(key=lambda row: (-row['miles'], row['user'].username))
+    return standings
 
 # Show every challenge (not just the ones you joined)
 @login_required
@@ -76,6 +98,7 @@ def challenge_detail(request, challenge_id):
         'can_edit': can_edit(request.user, challenge),  # shows or hides the buttons
         'joined': request.user in members,  # picks the Join or the Leave button
         'ended': has_ended(challenge),
+        'standings': get_standings(challenge),
     })
 
 
