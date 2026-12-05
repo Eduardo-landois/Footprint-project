@@ -51,42 +51,33 @@
   </div>
 
 
+
   <div class="questboard">
+    <h2 class="mb-3">Quest Board</h2>
+    <div class="quest_square">
 
-      <h5>My Runs</h5>
-
-      {% comment %}
-      First box: Current user 
-      {% endcomment %}
-      <div class="quest_square">
-
-        <p>  {{ total_distance | floatformat:2 }} miles </p>
-
+      <div>
+        <h3>Weekly Distance</h3>
+        <p> Your distance: {{ weekly_distance | floatformat:2 }} miles </p>
+          {{ other_user.username }}'s distance: 
+          {{ other_weekly_distance | floatformat:2 }} miles
+        </p>
       </div>
-      
-      
-      <h5>Community Runs</h5>
+  
+      <div>
+        <h3>Average Speed</h3>
+        <p> Your speed: {{ weekly_speed | floatformat:2 }} mph</p>
 
-      {% comment %}
-      Second box: Other users 
-      {% endcomment %}
+        <p> 
+          {{ other_user.username }}'s speed: 
+          {{ other_weekly_speed | floatformat:2 }} mph
+        </p>
+      </div>
 
+    </div>
+  </div>
 
-      {% if other_user %}
-        <div class="quest_square">
-        
-          <p>{{ other_total_distance | floatformat:2 }} miles</p>
-              
-        </div>
-      {% else %}
-        <div class="quest_square">
-          <p>No other users have logged runs yet.</p>
-        </div>
-      {% endif %}
-
-  </div> 
-
-
+  
 
 
 </div>

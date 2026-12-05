@@ -140,10 +140,4 @@ def delete_run(request, run_id):
     return render(request, 'activities/delete_run.html', {'run': run})
 
 
-def community_runs(request):
-    # Show all runs, not just the logged-in user's
-    my_runs = Run.objects.filter(user=request.user)
 
-    other_runs = Run.objects.exclude(user=request.user)
-
-    return render(request, 'activities/home.html', {'my_runs': my_runs, 'other_runs': other_runs})

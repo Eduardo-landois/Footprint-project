@@ -9,11 +9,24 @@
 
 }
 
-.quest_container {
-    width: 100%;
+.quest_square {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+}
+
+.quest_square div {
+    width: 30%;
     border: 2px solid #A9F527;
     background-color: #EEF5EF;
-    padding: 20px;
-    border-radius: 10px;
-    margin-top: 20px;
+    padding: 10px;
+    border-radius: 8px;
+    /* margin-top: 20px; */
+    margin: 10px;
+}
+
+.quest_container {
+    display: flex;
+    gap: 20px;
 }
