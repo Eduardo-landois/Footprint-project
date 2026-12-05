@@ -4,5 +4,48 @@
 
 {% block content %}
 <h2 class="mb-3">My stats</h2>
-<p class="text-muted">Your running numbers will show up here.</p>
+
+{% if summary.run_count %}
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3">
+    <div class="card h-100 text-center">
+      <div class="card-body">
+        <div class="text-muted small">Total miles</div>
+        <div class="fs-3 fw-bold">{{ summary.total_miles|floatformat:2 }}</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-6 col-md-3">
+    <div class="card h-100 text-center">
+      <div class="card-body">
+        <div class="text-muted small">Runs logged</div>
+        <div class="fs-3 fw-bold">{{ summary.run_count }}</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-6 col-md-3">
+    <div class="card h-100 text-center">
+      <div class="card-body">
+        <div class="text-muted small">Longest run</div>
+        <div class="fs-3 fw-bold">{{ summary.longest_run|floatformat:2 }} mi</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-6 col-md-3">
+    <div class="card h-100 text-center">
+      <div class="card-body">
+        <div class="text-muted small">Average pace</div>
+        <div class="fs-3 fw-bold">{{ summary.average_pace|default:"n/a" }} /mi</div>
+      </div>
+    </div>
+  </div>
+</div>
+{% else %}
+<p class="text-muted">
+  No runs yet. <a href="{% url 'add_run' %}">Log your first run</a> to see your stats.
+</p>
+{% endif %}
 {% endblock %}
