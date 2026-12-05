@@ -43,6 +43,38 @@
     </div>
   </div>
 </div>
+
+<div class="card mb-4">
+  <div class="card-body">
+    <h5 class="card-title">Miles per week</h5>
+    <canvas id="weekly-chart" height="110"></canvas>
+  </div>
+</div>
+
+{# json_script safely hands the Python data to JavaScript #}
+{{ weekly|json_script:"weekly-data" }}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script>
+  const weekly = JSON.parse(document.getElementById('weekly-data').textContent);
+
+  new Chart(document.getElementById('weekly-chart'), {
+    type: 'bar',
+    data: {
+      labels: weekly.map(w => w.label),
+      datasets: [{
+        label: 'Miles',
+        data: weekly.map(w => w.miles),
+        backgroundColor: '#0d6efd',
+        borderRadius: 4
+      }]
+    },
+    options: {
+      plugins: { legend: { display: false } },
+      scales: { y: { beginAtZero: true, title: { display: true, text: 'Miles' } } }
+    }
+  });
+</script>
+
 {% else %}
 <p class="text-muted">
   No runs yet. <a href="{% url 'add_run' %}">Log your first run</a> to see your stats.
