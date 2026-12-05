@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 from datetime import date
 from decimal import Decimal
 
@@ -221,10 +220,10 @@ def leave_challenge(request, challenge_id):
         challenge.members.remove(request.user)
 
     return redirect('challenge_detail', challenge_id=challenge.id)
-=======
 from django.shortcuts import render
 from activities.models import Run 
 from django.contrib.auth import get_user_model
+
 
 User = get_user_model()
 
@@ -262,4 +261,4 @@ def quest_board(request):
 #     other_runs = Run.objects.exclude(user=request.user)
 
 #     return render(request, 'activities/home.html', {'my_runs': my_runs, 'other_runs': other_runs})
->>>>>>> clean-save-before-merge
+
