@@ -1,0 +1,166 @@
+{% extends 'base.html' %}
+
+{% block title %}My stats · Footprint{% endblock %}
+
+{% block content %}
+<h2 class="mb-3">My stats</h2>
+
+{% if summary.run_count %}
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3">
+    <div class="card h-100 text-center">
+      <div class="card-body">
+        <div class="text-muted small">Total miles</div>
+        <div class="fs-3 fw-bold">{{ summary.total_miles|floatformat:2 }}</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-6 col-md-3">
+    <div class="card h-100 text-center">
+      <div class="card-body">
+        <div class="text-muted small">Runs logged</div>
+        <div class="fs-3 fw-bold">{{ summary.run_count }}</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-6 col-md-3">
+    <div class="card h-100 text-center">
+      <div class="card-body">
+        <div class="text-muted small">Longest run</div>
+        <div class="fs-3 fw-bold">{{ summary.longest_run|floatformat:2 }} mi</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-6 col-md-3">
+    <div class="card h-100 text-center">
+      <div class="card-body">
+        <div class="text-muted small">Average pace</div>
+        <div class="fs-3 fw-bold">{{ summary.average_pace|default:"n/a" }} /mi</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card mb-4">
+  <div class="card-body">
+    <h5 class="card-title">Miles per week</h5>
+    <canvas id="weekly-chart" height="110"></canvas>
+  </div>
+</div>
+
+{# json_script safely hands the Python data to JavaScript #}
+{{ weekly|json_script:"weekly-data" }}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script>
+  const weekly = JSON.parse(document.getElementById('weekly-data').textContent);
+
+  new Chart(document.getElementById('weekly-chart'), {
+    type: 'bar',
+    data: {
+      labels: weekly.map(w => w.label),
+      datasets: [{
+        label: 'Miles',
+        data: weekly.map(w => w.miles),
+        backgroundColor: '#0d6efd',
+        borderRadius: 4
+      }]
+    },
+    options: {
+      plugins: { legend: { display: false } },
+      scales: { y: { beginAtZero: true, title: { display: true, text: 'Miles' } } }
+    }
+  });
+</script>
+
+{% if pace|length > 1 %}
+<div class="card mb-4">
+  <div class="card-body">
+    <h5 class="card-title">Pace trend (last 10 runs)</h5>
+    <p class="text-muted small mb-2">Higher on the chart means faster.</p>
+    <canvas id="pace-chart" height="110"></canvas>
+  </div>
+</div>
+
+{{ pace|json_script:"pace-data" }}
+<script>
+  const paceData = JSON.parse(document.getElementById('pace-data').textContent);
+
+  // Turns 9.5 (minutes) into "9:30"
+  function formatPace(value) {
+    let minutes = Math.floor(value);
+    let seconds = Math.round((value - minutes) * 60);
+    if (seconds === 60) { minutes += 1; seconds = 0; }
+    return minutes + ':' + String(seconds).padStart(2, '0');
+  }
+
+  new Chart(document.getElementById('pace-chart'), {
+    type: 'line',
+    data: {
+      labels: paceData.map(p => p.label),
+      datasets: [{
+        label: 'Pace',
+        data: paceData.map(p => p.pace),
+        borderColor: '#0d6efd',
+        backgroundColor: '#0d6efd',
+        tension: 0.3
+      }]
+    },
+    options: {
+      plugins: {
+        legend: { display: false },
+        tooltip: { callbacks: { label: ctx => formatPace(ctx.parsed.y) + ' /mi' } }
+      },
+      scales: {
+        y: {
+          reverse: true,
+          ticks: { callback: value => formatPace(value) },
+          title: { display: true, text: 'Pace (min per mile)' }
+        }
+      }
+    }
+  });
+</script>
+{% endif %}
+
+{% if records %}
+<div class="card mb-4">
+  <div class="card-body">
+    <h5 class="card-title">Personal records</h5>
+    <ul class="list-group list-group-flush">
+      <li class="list-group-item d-flex justify-content-between">
+        <span>Longest run</span>
+        <span>
+          <strong>{{ records.longest_distance|floatformat:2 }} mi</strong>
+          <span class="text-muted">on {{ records.longest_date|date:"M j, Y" }}</span>
+        </span>
+      </li>
+      {% if records.fastest_pace %}
+      <li class="list-group-item d-flex justify-content-between">
+        <span>Fastest pace</span>
+        <span>
+          <strong>{{ records.fastest_pace }} /mi</strong>
+          <span class="text-muted">on {{ records.fastest_date|date:"M j, Y" }}</span>
+        </span>
+      </li>
+      {% endif %}
+      <li class="list-group-item d-flex justify-content-between">
+        <span>Best week</span>
+        <span>
+          <strong>{{ records.best_week_miles|floatformat:2 }} mi</strong>
+          <span class="text-muted">week of {{ records.best_week_start|date:"M j, Y" }}</span>
+        </span>
+      </li>
+    </ul>
+  </div>
+</div>
+{% endif %}
+
+{% else %}
+<p class="text-muted">
+  No runs yet. <a href="{% url 'add_run' %}">Log your first run</a> to see your stats.
+</p>
+{% endif %}
+{% endblock %}

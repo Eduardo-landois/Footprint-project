@@ -14,4 +14,6 @@ urlpatterns = [
     path("runs/", include("activities.urls")),
     # List and view challenges
     path("challenges/", include("challenges.urls")),
+    # Personal running stats
+    path("stats/", include("stats.urls")),
 ]
