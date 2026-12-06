@@ -31,6 +31,3 @@ class ChallengeMembership(models.Model):
 
     class Meta:
         unique_together = ('user', 'challenge')  # Prevent duplicate memberships
-
-    # def __str__(self):
-    #     return f"{self.user.username} joined {self.challenge.title}"
