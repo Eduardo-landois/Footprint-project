@@ -125,6 +125,39 @@
 </script>
 {% endif %}
 
+{% if records %}
+<div class="card mb-4">
+  <div class="card-body">
+    <h5 class="card-title">Personal records</h5>
+    <ul class="list-group list-group-flush">
+      <li class="list-group-item d-flex justify-content-between">
+        <span>Longest run</span>
+        <span>
+          <strong>{{ records.longest_distance|floatformat:2 }} mi</strong>
+          <span class="text-muted">on {{ records.longest_date|date:"M j, Y" }}</span>
+        </span>
+      </li>
+      {% if records.fastest_pace %}
+      <li class="list-group-item d-flex justify-content-between">
+        <span>Fastest pace</span>
+        <span>
+          <strong>{{ records.fastest_pace }} /mi</strong>
+          <span class="text-muted">on {{ records.fastest_date|date:"M j, Y" }}</span>
+        </span>
+      </li>
+      {% endif %}
+      <li class="list-group-item d-flex justify-content-between">
+        <span>Best week</span>
+        <span>
+          <strong>{{ records.best_week_miles|floatformat:2 }} mi</strong>
+          <span class="text-muted">week of {{ records.best_week_start|date:"M j, Y" }}</span>
+        </span>
+      </li>
+    </ul>
+  </div>
+</div>
+{% endif %}
+
 {% else %}
 <p class="text-muted">
   No runs yet. <a href="{% url 'add_run' %}">Log your first run</a> to see your stats.

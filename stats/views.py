@@ -2,7 +2,7 @@ from django.contrib.auth.decorators import login_required
 from django.shortcuts import render
 from django.utils import timezone
 
-from .calculations import pace_trend, summary, weekly_miles
+from .calculations import pace_trend, personal_records, summary, weekly_miles
 
 
 @login_required
@@ -14,4 +14,5 @@ def dashboard(request):
         'summary': summary(runs),
         'weekly': weekly_miles(runs, timezone.localdate()),
         'pace': pace_trend(runs),
+        'records': personal_records(runs),
     })

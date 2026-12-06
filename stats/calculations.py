@@ -67,3 +67,32 @@ def pace_trend(runs, count=10):
                 'pace': round(seconds / float(run.distance) / 60, 2),
             })
     return points
+
+
+def personal_records(runs):
+    # Longest run, fastest pace and best week across ALL runs.
+    # Returns None if there are no runs yet.
+    if not runs:
+        return None
+
+    longest = max(runs, key=lambda run: run.distance)
+
+    # Only runs with a time and a distance can have a pace
+    timed = [run for run in runs if run_seconds(run) > 0 and run.distance > 0]
+    fastest = min(timed, key=lambda run: run_seconds(run) / float(run.distance), default=None)
+
+    # Best week: add up the miles for each Monday-to-Sunday week, then find the biggest
+    weeks = {}
+    for run in runs:
+        monday = run.date - timedelta(days=run.date.weekday())
+        weeks[monday] = weeks.get(monday, Decimal('0')) + run.distance
+    best_monday = max(weeks, key=weeks.get)
+
+    return {
+        'longest_distance': longest.distance,
+        'longest_date': longest.date,
+        'fastest_pace': format_pace(run_seconds(fastest), fastest.distance) if fastest else None,
+        'fastest_date': fastest.date if fastest else None,
+        'best_week_miles': weeks[best_monday],
+        'best_week_start': best_monday,
+    }
