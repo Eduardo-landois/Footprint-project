@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+
+{% block title %}Feed · Footprint{% endblock %}
+
+{% block content %}
+<h2 class="mb-1">Feed</h2>
+<p class="text-muted">Recent runs from everyone on Footprint.</p>
+
+{% for item in items %}
+<div class="card mb-3 {% if item.run.user == user %}border-primary{% endif %}">
+  <div class="card-body">
+    <div class="d-flex justify-content-between">
+      <strong>{{ item.run.user.username }}</strong>
+      <span class="text-muted small">{{ item.run.date|date:"M j, Y" }}</span>
+    </div>
+    {% if item.run.title %}<div class="mt-1">{{ item.run.title }}</div>{% endif %}
+    <div class="row text-center mt-3">
+      <div class="col-4">
+        <div class="fs-5 fw-bold">{{ item.run.distance|floatformat:2 }} mi</div>
+        <div class="text-muted small">Distance</div>
+      </div>
+      <div class="col-4">
+        <div class="fs-5 fw-bold">{{ item.duration }}</div>
+        <div class="text-muted small">Time</div>
+      </div>
+      <div class="col-4">
+        <div class="fs-5 fw-bold">{{ item.pace|default:"n/a" }}</div>
+        <div class="text-muted small">Pace /mi</div>
+      </div>
+    </div>
+  </div>
+</div>
+{% empty %}
+<p class="text-muted">No runs yet. <a href="{% url 'add_run' %}">Log the first one</a>.</p>
+{% endfor %}
+{% endblock %}
