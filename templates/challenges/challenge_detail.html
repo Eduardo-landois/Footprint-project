@@ -21,6 +21,8 @@
   <p><span class="badge text-bg-secondary">This challenge has ended</span></p>
 {% endif %}
 
+<p><strong>Token Reward:</strong> {{ challenge.token_reward }} tokens</p>
+
 {# These are forms, not links, because joining and leaving must be a POST #}
 {% if joined %}
   <form method="POST" action="{% url 'leave_challenge' challenge.id %}">

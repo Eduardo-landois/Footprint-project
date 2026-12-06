@@ -11,6 +11,8 @@ from django.db.models import Sum
 from django.utils import timezone
 from datetime import timedelta
 
+from challenges.models import Challenge
+
 # Always get the user model this way, so it points at our custom accounts.User
 User = get_user_model()
 
@@ -28,6 +30,10 @@ def home(request):
     other_user = None
     other_weekly_distance = 0
     other_weekly_speed = 0
+
+    total_tokens = 0
+
+
     
     if request.user.is_authenticated:  
         total_distance = request.user.runs.aggregate(total=Sum('distance'))['total'] or 0
@@ -35,22 +41,7 @@ def home(request):
         week_start = today - timezone.timedelta(days=today.weekday())
         weekly_runs = request.user.runs.filter(date__gte=week_start, date__lte=today)
 
-
-        # print("CURRENT USER:", request.user.username)
-        # print("WEEK START:", week_start)
-        # print("TODAY:", today)
-        # print("RUNS THIS WEEK:", weekly_runs.count())
-        # print("WEEKLY DISTANCE:", weekly_distance)
-
-
         weekly_distance = sum(run.distance for run in weekly_runs)
-
-        # for run in weekly_runs:
-        #     print(
-        #         "RUN ID: " + str(run.id) +
-        #         "Distance: " + str(run.distance) +
-        #         "TIME: " + str(run.hours) + "h " + str(run.minutes) + "m " + str(run.seconds) + "s"
-        #     )
 
         total_seconds = sum(run.hours * 3600 + run.minutes * 60 + run.seconds for run in weekly_runs)
         if total_seconds > 0:
@@ -58,20 +49,18 @@ def home(request):
         other_user = User.objects.exclude(id=request.user.id).first()
         if other_user:
             other_runs = other_user.runs.filter(date__gte=week_start, date__lte=today)
-
-            # print("OTHER USER:", other_user.username)
-            # print("OTHER USER RUNS:", other_runs.count())
-            # print("OTHER USER WEEKLY DISTANCE:", other_weekly_distance)
-
-
             other_weekly_distance = sum(run.distance for run in other_runs)
             other_seconds = sum(run.hours * 3600 + run.minutes * 60 + run.seconds for run in other_runs)
             if other_seconds > 0:
                 other_weekly_speed = float(other_weekly_distance) / (other_seconds / 3600)
+
+        total_tokens = Challenge.objects.aggregate(total=Sum('token_reward'))['total'] or 0
+    
+        
     return render(request, 'home.html', {'total_distance': total_distance, 'weekly_distance': weekly_distance,
                                           'weekly_speed': weekly_speed, 'other_user': other_user, 
                                           'other_weekly_distance': other_weekly_distance,
-                                            'other_weekly_speed': other_weekly_speed})
+                                            'other_weekly_speed': other_weekly_speed, 'total_tokens': total_tokens})
 
 
 def signup(request):

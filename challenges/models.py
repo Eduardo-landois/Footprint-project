@@ -12,12 +12,25 @@ class Challenge(models.Model):
     goal_miles = models.DecimalField(max_digits=6, decimal_places=2)  # total miles to run, e.g. 50.00
     start_date = models.DateField()
     end_date = models.DateField()
+    token_reward = models.PositiveIntegerField(default=0)  # number of tokens to reward for completing the challenge
     # Who joined. One challenge has many users, and one user can join many challenges.
     # related_name='joined_challenges' lets us write user.joined_challenges.all()
     members = models.ManyToManyField(settings.AUTH_USER_MODEL, blank=True, related_name='joined_challenges')
+
 
     class Meta:
         ordering = ['-start_date']  # newest challenges first
 
     def __str__(self):
         return self.title
+
+class ChallengeMembership(models.Model):
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    challenge = models.ForeignKey(Challenge, on_delete=models.CASCADE, related_name='memberships')
+    accepted_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        unique_together = ('user', 'challenge')  # Prevent duplicate memberships
+
+    # def __str__(self):
+    #     return f"{self.user.username} joined {self.challenge.title}"
