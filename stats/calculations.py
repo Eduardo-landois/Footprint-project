@@ -53,3 +53,17 @@ def weekly_miles(runs, today, weeks=8):
         {'label': monday.strftime('%b %d'), 'miles': float(miles)}
         for monday, miles in totals.items()
     ]
+
+
+def pace_trend(runs, count=10):
+    # Pace in minutes per mile for the most recent `count` runs, oldest first.
+    recent = sorted(runs, key=lambda run: (run.date, run.id))[-count:]
+    points = []
+    for run in recent:
+        seconds = run_seconds(run)
+        if seconds > 0 and run.distance > 0:
+            points.append({
+                'label': run.date.strftime('%b %d'),
+                'pace': round(seconds / float(run.distance) / 60, 2),
+            })
+    return points

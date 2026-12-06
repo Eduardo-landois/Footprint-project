@@ -75,6 +75,56 @@
   });
 </script>
 
+{% if pace|length > 1 %}
+<div class="card mb-4">
+  <div class="card-body">
+    <h5 class="card-title">Pace trend (last 10 runs)</h5>
+    <p class="text-muted small mb-2">Higher on the chart means faster.</p>
+    <canvas id="pace-chart" height="110"></canvas>
+  </div>
+</div>
+
+{{ pace|json_script:"pace-data" }}
+<script>
+  const paceData = JSON.parse(document.getElementById('pace-data').textContent);
+
+  // Turns 9.5 (minutes) into "9:30"
+  function formatPace(value) {
+    let minutes = Math.floor(value);
+    let seconds = Math.round((value - minutes) * 60);
+    if (seconds === 60) { minutes += 1; seconds = 0; }
+    return minutes + ':' + String(seconds).padStart(2, '0');
+  }
+
+  new Chart(document.getElementById('pace-chart'), {
+    type: 'line',
+    data: {
+      labels: paceData.map(p => p.label),
+      datasets: [{
+        label: 'Pace',
+        data: paceData.map(p => p.pace),
+        borderColor: '#0d6efd',
+        backgroundColor: '#0d6efd',
+        tension: 0.3
+      }]
+    },
+    options: {
+      plugins: {
+        legend: { display: false },
+        tooltip: { callbacks: { label: ctx => formatPace(ctx.parsed.y) + ' /mi' } }
+      },
+      scales: {
+        y: {
+          reverse: true,
+          ticks: { callback: value => formatPace(value) },
+          title: { display: true, text: 'Pace (min per mile)' }
+        }
+      }
+    }
+  });
+</script>
+{% endif %}
+
 {% else %}
 <p class="text-muted">
   No runs yet. <a href="{% url 'add_run' %}">Log your first run</a> to see your stats.
