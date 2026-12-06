@@ -18,6 +18,7 @@
         <div class="card-body">
           <h5 class="card-title">{{ challenge.title }}</h5>
           <p class="card-text mb-1">Goal: {{ challenge.goal_miles }} mi</p>
+          <p class="card-text mb-1">Reward: {{ challenge.token_reward }} tokens</p>
           <p class="card-text text-muted">
             {{ challenge.start_date }} – {{ challenge.end_date }}<br>
             {# pluralize adds the "s", unless there is exactly 1 runner #}

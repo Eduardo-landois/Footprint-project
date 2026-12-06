@@ -14,6 +14,8 @@ class Run(models.Model):
     minutes = models.PositiveIntegerField(default=0)
     seconds = models.PositiveIntegerField(default=0)
     notes = models.TextField(blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    date = models.DateField()
 
     class Meta:
         ordering = ['-date']  # newest runs first

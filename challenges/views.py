@@ -10,6 +10,7 @@ from django.utils import timezone
 
 from accounts.views import is_admin
 from .models import Challenge
+from .models import ChallengeMembership
 
 User = get_user_model()
 
@@ -55,25 +56,32 @@ def check_challenge(title, goal_miles, start_date, end_date):
     return errors
 
 def get_standings(challenge):
-    # One row per member: their miles inside the challenge dates, ranked high to low.
     standings = []
+
     for member in challenge.members.all():
-        # Only runs dated from the start to the end of the challenge count
-        runs = member.runs.filter(date__gte=challenge.start_date, date__lte=challenge.end_date)
-        # Add up the distances. If they have no runs, the total is None, so use 0 instead.
+        membership, created = ChallengeMembership.objects.get_or_create(user=member, challenge=challenge)
+
+        runs = member.runs.filter(created_at__gt=membership.accepted_at,date__gte=challenge.start_date, date__lte=challenge.end_date)
+
         miles = runs.aggregate(total=Sum('distance'))['total'] or Decimal('0')
         percent = 0
+
         if challenge.goal_miles:
             percent = min(100, int(miles * 100 / challenge.goal_miles))
+
         standings.append({
             'user': member,
             'miles': miles,
             'percent': percent,
             'reached_goal': miles >= challenge.goal_miles,
         })
-    # Most miles first. Ties are sorted by username so the order is stable.
-    standings.sort(key=lambda row: (-row['miles'], row['user'].username))
+
+        standings.sort(key=lambda row: (-row['miles'], row['user'].username))
     return standings
+
+
+
+
 
 # Show every challenge (not just the ones you joined)
 @login_required
@@ -112,6 +120,7 @@ def add_challenge(request):
     title = ''
     description = ''
     goal_miles = ''
+    token_reward = 0
     start_date = ''
     end_date = ''
 
@@ -119,6 +128,7 @@ def add_challenge(request):
         title = request.POST.get('title', '').strip()
         description = request.POST.get('description', '').strip()
         goal_miles = request.POST.get('goal_miles', '').strip()
+        token_reward = request.POST.get('token_reward', 0).strip()
         start_date = request.POST.get('start_date', '').strip()
         end_date = request.POST.get('end_date', '').strip()
 
@@ -126,7 +136,7 @@ def add_challenge(request):
 
         if not errors:
             challenge = Challenge.objects.create(creator=request.user, title=title, description=description,
-                                                 goal_miles=goal_miles, start_date=start_date, end_date=end_date)
+                                                 goal_miles=goal_miles, token_reward=token_reward, start_date=start_date, end_date=end_date)
             return redirect('challenge_detail', challenge_id=challenge.id)
 
     # GET, or POST with errors: show the form and keep what they typed
@@ -135,6 +145,7 @@ def add_challenge(request):
         'title': title,
         'description': description,
         'goal_miles': goal_miles,
+        'token_reward': token_reward,
         'start_date': start_date,
         'end_date': end_date,
     })
@@ -153,6 +164,7 @@ def edit_challenge(request, challenge_id):
         title = request.POST.get('title', '').strip()
         description = request.POST.get('description', '').strip()
         goal_miles = request.POST.get('goal_miles', '').strip()
+        token_reward = request.POST.get('token_reward', 0).strip()
         start_date = request.POST.get('start_date', '').strip()
         end_date = request.POST.get('end_date', '').strip()
 
@@ -162,6 +174,7 @@ def edit_challenge(request, challenge_id):
             challenge.title = title
             challenge.description = description
             challenge.goal_miles = goal_miles
+            challenge.token_reward = token_reward
             challenge.start_date = start_date
             challenge.end_date = end_date
             challenge.save()
@@ -171,6 +184,7 @@ def edit_challenge(request, challenge_id):
         title = challenge.title
         description = challenge.description
         goal_miles = challenge.goal_miles
+        token_reward = challenge.token_reward
         start_date = challenge.start_date.isoformat()  # the date box needs "YYYY-MM-DD"
         end_date = challenge.end_date.isoformat()
 
@@ -180,6 +194,7 @@ def edit_challenge(request, challenge_id):
         'title': title,
         'description': description,
         'goal_miles': goal_miles,
+        'token_reward': token_reward,
         'start_date': start_date,
         'end_date': end_date,
     })
@@ -203,13 +218,14 @@ def delete_challenge(request, challenge_id):
 # Join and leave change the database, so they only work with POST
 @login_required
 def join_challenge(request, challenge_id):
+
     challenge = get_object_or_404(Challenge, id=challenge_id)
 
     if request.method == 'POST' and not has_ended(challenge):
-        # add() does nothing if they already joined, so no one is listed twice
+        ChallengeMembership.objects.get_or_create(user=request.user, challenge=challenge)
         challenge.members.add(request.user)
 
-    return redirect('challenge_detail', challenge_id=challenge.id)
+        return redirect('challenge_detail', challenge_id=challenge.id)
 
 
 @login_required
@@ -220,16 +236,12 @@ def leave_challenge(request, challenge_id):
         challenge.members.remove(request.user)
 
     return redirect('challenge_detail', challenge_id=challenge.id)
-from django.shortcuts import render
-from activities.models import Run 
-from django.contrib.auth import get_user_model
+
 
 
 User = get_user_model()
 
 def quest_board(request):
-
-    print("QUEST BOARD IS RUNNING")
 
     runs = request.user.runs.all()
     total_distance = sum(run.distance for run in runs)
@@ -237,13 +249,7 @@ def quest_board(request):
 
     other_user = User.objects.exclude(id=request.user.id).first()
 
-    print("current user:", request.user.username)
-    print("Current user id:", request.user.id)
-    print("all users: ", User.objects.all())
-    print("Other user:")
-
     if other_user:
-        # other_runs =Run.objects.filter(user=other_user)
         other_runs = other_user.runs.all()
         other_total_distance = sum(run.distance for run in other_runs)
     else: 
@@ -253,12 +259,4 @@ def quest_board(request):
     return render(request, 'home.html', {'total_distance': total_distance, 
                 'other_total_distance': other_total_distance, 'other_user': other_user, 'runs': runs, 'other_runs': other_runs})
 
-
-# def community_runs(request):
-#     # Show all runs, not just the logged-in user's
-#     my_runs = Run.objects.filter(user=request.user)
-
-#     other_runs = Run.objects.exclude(user=request.user)
-
-#     return render(request, 'activities/home.html', {'my_runs': my_runs, 'other_runs': other_runs})
 
