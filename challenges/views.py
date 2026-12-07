@@ -11,6 +11,7 @@ from django.utils import timezone
 from accounts.views import is_admin
 from .models import Challenge
 from .models import ChallengeMembership
+from django.views.decorators.http import require_POST
 
 User = get_user_model()
 
@@ -56,12 +57,19 @@ def check_challenge(title, goal_miles, start_date, end_date):
     return errors
 
 def get_standings(challenge):
+
+
     standings = []
 
-    for member in challenge.members.all():
-        membership, created = ChallengeMembership.objects.get_or_create(user=member, challenge=challenge)
+    memberships = ChallengeMembership.objects.filter(challenge=challenge).select_related('user')
 
-        runs = member.runs.filter(created_at__gt=membership.accepted_at,date__gte=challenge.start_date, date__lte=challenge.end_date)
+    for membership in memberships:
+        member = membership.user
+        runs = member.runs.filter(
+            created_at__gt=membership.accepted_at,
+            date__gte=challenge.start_date,
+            date__lte=challenge.end_date
+        )
 
         miles = runs.aggregate(total=Sum('distance'))['total'] or Decimal('0')
         percent = 0
@@ -75,7 +83,6 @@ def get_standings(challenge):
             'percent': percent,
             'reached_goal': miles >= challenge.goal_miles,
         })
-
         standings.sort(key=lambda row: (-row['miles'], row['user'].username))
     return standings
 
@@ -217,15 +224,19 @@ def delete_challenge(request, challenge_id):
 
 # Join and leave change the database, so they only work with POST
 @login_required
+@require_POST
 def join_challenge(request, challenge_id):
+
 
     challenge = get_object_or_404(Challenge, id=challenge_id)
 
-    if request.method == 'POST' and not has_ended(challenge):
-        ChallengeMembership.objects.get_or_create(user=request.user, challenge=challenge)
-        challenge.members.add(request.user)
-
+    if has_ended(challenge):
         return redirect('challenge_detail', challenge_id=challenge.id)
+
+    ChallengeMembership.objects.get_or_create(user=request.user, challenge=challenge)
+    challenge.members.add(request.user)
+
+    return redirect('challenge_detail', challenge_id=challenge.id)
 
 
 @login_required
@@ -236,6 +247,7 @@ def leave_challenge(request, challenge_id):
         challenge.members.remove(request.user)
 
     return redirect('challenge_detail', challenge_id=challenge.id)
+
 
 
 
