@@ -9,5 +9,4 @@ urlpatterns = [
     path('<int:challenge_id>/delete/', views.delete_challenge, name='delete_challenge'),
     path('<int:challenge_id>/join/', views.join_challenge, name='join_challenge'),
     path('<int:challenge_id>/leave/', views.leave_challenge, name='leave_challenge'),
-    path('challenges/', views.quest_board, name='quest_board'),
 ]
