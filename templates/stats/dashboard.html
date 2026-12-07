@@ -3,7 +3,7 @@
 {% block title %}My stats · Footprint{% endblock %}
 
 {% block content %}
-<h2 class="mb-3">My stats</h2>
+<h2 class="page-title mb-3"><i class="bi bi-bar-chart"></i>My stats</h2>
 
 {% if summary.run_count %}
 <div class="row g-3 mb-4">
@@ -46,7 +46,7 @@
 
 <div class="card mb-4">
   <div class="card-body">
-    <h5 class="card-title">Miles per week</h5>
+    <h5 class="card-title"><i class="bi bi-calendar-week text-primary"></i> Miles per week</h5>
     <canvas id="weekly-chart" height="110"></canvas>
   </div>
 </div>
@@ -64,7 +64,7 @@
       datasets: [{
         label: 'Miles',
         data: weekly.map(w => w.miles),
-        backgroundColor: '#0d6efd',
+        backgroundColor: '#ff6b2c',
         borderRadius: 4
       }]
     },
@@ -78,7 +78,7 @@
 {% if pace|length > 1 %}
 <div class="card mb-4">
   <div class="card-body">
-    <h5 class="card-title">Pace trend (last 10 runs)</h5>
+    <h5 class="card-title"><i class="bi bi-graph-up text-primary"></i> Pace trend (last 10 runs)</h5>
     <p class="text-muted small mb-2">Higher on the chart means faster.</p>
     <canvas id="pace-chart" height="110"></canvas>
   </div>
@@ -103,8 +103,8 @@
       datasets: [{
         label: 'Pace',
         data: paceData.map(p => p.pace),
-        borderColor: '#0d6efd',
-        backgroundColor: '#0d6efd',
+        borderColor: '#ff6b2c',
+        backgroundColor: '#ff6b2c',
         tension: 0.3
       }]
     },
@@ -128,7 +128,7 @@
 {% if records %}
 <div class="card mb-4">
   <div class="card-body">
-    <h5 class="card-title">Personal records</h5>
+    <h5 class="card-title"><i class="bi bi-award text-primary"></i> Personal records</h5>
     <ul class="list-group list-group-flush">
       <li class="list-group-item d-flex justify-content-between">
         <span>Longest run</span>
@@ -159,8 +159,12 @@
 {% endif %}
 
 {% else %}
-<p class="text-muted">
-  No runs yet. <a href="{% url 'add_run' %}">Log your first run</a> to see your stats.
-</p>
+<div class="card">
+  <div class="empty-state">
+    <i class="bi bi-bar-chart"></i>
+    <p>No runs yet. Log your first run to see your stats.</p>
+    <a class="btn btn-primary" href="{% url 'add_run' %}">Log a run</a>
+  </div>
+</div>
 {% endif %}
 {% endblock %}

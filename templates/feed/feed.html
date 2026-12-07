@@ -3,27 +3,33 @@
 {% block title %}Feed · Footprint{% endblock %}
 
 {% block content %}
-<h2 class="mb-1">Feed</h2>
-<p class="text-muted">Recent runs from everyone on Footprint.</p>
-
-<form method="POST" action="{% url 'feed_privacy' %}" class="mb-4">
-  {% csrf_token %}
-  <div class="form-check form-switch">
-    <input class="form-check-input" type="checkbox" role="switch" id="hide-name"
-           name="hide_name" {% if hide_name %}checked{% endif %}>
-    <label class="form-check-label" for="hide-name">Hide my name in the feed</label>
+{# Title on the left, the privacy switch on the right #}
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+  <div>
+    <h2 class="page-title mb-1"><i class="bi bi-people"></i>Feed</h2>
+    <p class="text-muted mb-0">Recent runs from everyone on Footprint.</p>
   </div>
-  <button class="btn btn-sm btn-outline-primary mt-2" type="submit">Save</button>
-</form>
+
+  <form method="POST" action="{% url 'feed_privacy' %}" class="card card-body py-2 px-3 d-flex flex-row align-items-center gap-3">
+    {% csrf_token %}
+    <div class="form-check form-switch mb-0">
+      <input class="form-check-input" type="checkbox" role="switch" id="hide-name"
+             name="hide_name" {% if hide_name %}checked{% endif %}>
+      <label class="form-check-label" for="hide-name">Hide my name in the feed</label>
+    </div>
+    <button class="btn btn-sm btn-outline-primary" type="submit">Save</button>
+  </form>
+</div>
 
 {% for item in items %}
-<div class="card mb-3 {% if item.run.user == user %}border-primary{% endif %}">
+{# my-run adds an orange stripe to your own runs #}
+<div class="card mb-3 {% if item.run.user == user %}my-run{% endif %}">
   <div class="card-body">
-    <div class="d-flex justify-content-between">
+    <div class="d-flex justify-content-between align-items-center">
       {% if item.anonymous %}
-        <strong>Someone ran {{ item.run.distance|floatformat:2 }} miles!</strong>
+        <span><span class="avatar me-2"><i class="bi bi-incognito"></i></span><strong>Someone ran {{ item.run.distance|floatformat:2 }} miles!</strong></span>
       {% else %}
-        <strong>{{ item.run.user.username }}</strong>
+        <span><span class="avatar me-2">{{ item.run.user.username|first|upper }}</span><strong>{{ item.run.user.username }}</strong></span>
       {% endif %}
       <span class="text-muted small">{{ item.run.date|date:"M j, Y" }}</span>
     </div>
@@ -45,6 +51,12 @@
   </div>
 </div>
 {% empty %}
-<p class="text-muted">No runs yet. <a href="{% url 'add_run' %}">Log the first one</a>.</p>
+<div class="card">
+  <div class="empty-state">
+    <i class="bi bi-people"></i>
+    <p>No runs yet. Be the first!</p>
+    <a class="btn btn-primary" href="{% url 'add_run' %}">Log a run</a>
+  </div>
+</div>
 {% endfor %}
 {% endblock %}

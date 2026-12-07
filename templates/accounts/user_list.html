@@ -3,45 +3,52 @@
 {% block title %}Manage users · Footprint{% endblock %}
 
 {% block content %}
-<h2 class="mb-3">Manage users</h2>
+<h2 class="page-title mb-1"><i class="bi bi-people-fill"></i>Manage users</h2>
+<p class="text-muted">Change a user's role to give them more access, for example to make someone an Organizer.</p>
 
-<table class="table align-middle">
-  <thead>
-    <tr>
-      <th>Username</th>
-      <th>Email</th>
-      <th>Joined</th>
-      <th>Role</th>
-    </tr>
-  </thead>
-  <tbody>
-    {% for member in users %}
-      <tr>
-        <td>{{ member.username }}</td>
-        <td>{{ member.email }}</td>
-        <td>{{ member.date_joined|date:"M j, Y" }}</td>
-        <td>
-          {% if member == user %}
-            {# Admins can't change their own role (they could lock themselves out) #}
-            {{ member.get_role_display }} <span class="text-muted">(you)</span>
-          {% else %}
-            <form method="POST" action="{% url 'change_role' member.id %}" class="d-flex gap-2">
-              {% csrf_token %}
-              <select class="form-select form-select-sm" name="role">
-                {% for value, label in roles %}
-                  <option value="{{ value }}" {% if member.role == value %}selected{% endif %}>{{ label }}</option>
-                {% endfor %}
-              </select>
-              <button class="btn btn-primary btn-sm" type="submit">Save</button>
-            </form>
-          {% endif %}
-        </td>
-      </tr>
-    {% empty %}
-      <tr>
-        <td colspan="4">No users yet.</td>
-      </tr>
-    {% endfor %}
-  </tbody>
-</table>
+<div class="card">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle">
+      <thead>
+        <tr>
+          <th>User</th>
+          <th>Email</th>
+          <th>Joined</th>
+          <th>Role</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for member in users %}
+          <tr>
+            <td>
+              <span class="avatar me-2">{{ member.username|first|upper }}</span>{{ member.username }}
+            </td>
+            <td>{{ member.email }}</td>
+            <td>{{ member.date_joined|date:"M j, Y" }}</td>
+            <td>
+              {% if member == user %}
+                {# Admins can't change their own role (they could lock themselves out) #}
+                {{ member.get_role_display }} <span class="text-muted">(you)</span>
+              {% else %}
+                <form method="POST" action="{% url 'change_role' member.id %}" class="d-flex gap-2">
+                  {% csrf_token %}
+                  <select class="form-select form-select-sm" name="role">
+                    {% for value, label in roles %}
+                      <option value="{{ value }}" {% if member.role == value %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                  </select>
+                  <button class="btn btn-primary btn-sm" type="submit">Save</button>
+                </form>
+              {% endif %}
+            </td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="4" class="text-muted">No users yet.</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
 {% endblock %}
