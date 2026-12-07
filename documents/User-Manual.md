@@ -4,7 +4,7 @@ Footprint is a social running app. You log your runs, join challenges, watch you
 
 ## 1. Getting started
 
-**Sign up.** Click **Sign up** in and enter a username, an email address and a password (twice). The password has to meet the rules shown on the page. When it works, you're logged in automatically as a **Runner**.
+**Sign up.** Click **Sign up** in the top right and enter. Enter a username, an email address and a password (twice). The password has to meet the rules shown on the page. When it works, you're logged in automatically as a **Runner**.
 
 **Log in and out.** Use **Log in**. When you're logged in, a **Log out** button takes its place.
 
@@ -12,9 +12,9 @@ Footprint is a social running app. You log your runs, join challenges, watch you
 
 Logged-out visitors see a short introduction with Sign up and Log in buttons.
 
-When you're logged in, the home page shows quick-link cards for **My profile**, **My runs** and **Challenges** (admins also get **Manage users**), plus the **Quest Board**, which shows your distance and average speed for the current week (Monday to today) next to another Footprint user's.
+When you're logged in, the home page greets you with your role and a **Log a run** button. Four number cards show your miles this week, your average speed this week, your all-time miles, and your tokens. If at least one other runner exists, the **Quest Board** compares your week with theirs. Below that, **Jump to** cards link to **My runs**, **Challenges**, **Feed**, **My stats** and **Profile** (admins also get **Manage users**).
 
-The navigation bar at the top gives you the same pages from anywhere: **Feed**, **My runs**, **My stats**, **Challenges** and **Profile**.
+The navigation bar at the top links to **Feed**, **My runs**, **My stats** and **Challenges**. Your username menu on the right holds **Profile**, **Manage users** (admins only) and **Log out**. On small screens, the links fold into a ☰ button.
 
 ## 3. Logging your runs
 
@@ -67,7 +67,7 @@ With no runs logged, the page asks you to log your first run.
 
 ## 6. The feed
 
-The **Feed** shows the 50 most recent runs from everyone: runner, date, title, distance, time and pace. Your own runs have a blue border. Run notes are never shown.
+The **Feed** shows the 50 most recent runs from everyone: runner, date, title, distance, time and pace. Your own runs have an orange stripe. Run notes are never shown.
 
 **Privacy.** Turn on **Hide my name in the feed** and click **Save**. Other people then see "Someone ran X miles!" instead of your name, and your run's title is hidden. You still see your own name. This applies to the feed only, and usernames still appear on challenge leaderboards.
 
@@ -87,7 +87,7 @@ The **Feed** shows the 50 most recent runs from everyone: runner, date, title, d
 | Organizer | Everything a Runner can do, plus create challenges and edit or delete their own |
 | Admin | Everything an Organizer can do, plus edit or delete any challenge and manage users |
 
-Admins and superusers see **Manage users** in the navigation bar. It lists every user and lets you change a role from a dropdown and click **Save**. You can't change your own role, which stops admins from locking themselves out. Superusers can also use Django's admin site at `/admin`.
+Admins and superusers see **Manage users** in their username menu and as a card on the home page. It lists every user and lets you change a role from a dropdown and click **Save**. You can't change your own role, which stops admins from locking themselves out. Superusers can also use Django's admin site at `/admin`.
 
 ## 9. Troubleshooting
 
