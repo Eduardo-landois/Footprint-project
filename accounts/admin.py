@@ -8,8 +8,8 @@ from .models import User  # Our custom User from models.py
 class CustomUserAdmin(UserAdmin):
     # Admin page for users. Same as Django's default, plus the role field.
 
-    # Add a "Footprint" section with the role field to the user edit page
-    fieldsets = UserAdmin.fieldsets + (("Footprint", {"fields": ("role",)}),)
+    # Add a "Footprint" section with our own fields to the user edit page
+    fieldsets = UserAdmin.fieldsets + (("Footprint", {"fields": ("role", "quest_friend")}),)
 
     # Columns shown in the list of users
     list_display = ("username", "email", "role", "is_staff")

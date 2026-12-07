@@ -14,6 +14,12 @@ class User(AbstractUser):
     # default: new users are Runners unless changed.
     role = models.CharField(max_length=20, choices=Role.choices, default=Role.RUNNER)
 
+    # The runner this user races on the home page Quest Board. Optional.
+    # 'self' means it points at another User.
+    # SET_NULL: if that runner deletes their account, this just goes back to empty.
+    # related_name='+': we never need "who picked me", so Django skips that reverse link.
+    quest_friend = models.ForeignKey('self', null=True, blank=True, on_delete=models.SET_NULL, related_name='+')
+
     def __str__(self):
         # How a user appears as text (admin panel, dropdowns).
         # Without this, it would show "User object (1)".
