@@ -1,32 +1,306 @@
-/* Footprint custom styles -- Bootstrap handles most of the layout. */
-.questboard {
-    width: 100%;
-    border: 2px solid #EEF5EF;
-    background-color: #FFFFFF;
-    padding: 20px;
-    border-radius: 10px;
-    margin-top: 20px;
+/* Footprint custom styles -- Bootstrap handles most of the layout.
+   This file only changes colors and small details so every page matches. */
 
+/* ---------- Theme colors ----------
+   Bootstrap reads these variables, so changing them here recolors
+   links, badges and anything with text-primary or bg-primary. */
+:root {
+    --fp-orange: #ff6b2c;
+    --fp-orange-dark: #e5571b;
+    --fp-orange-light: #fff1ea;
+
+    --bs-primary: #ff6b2c;
+    --bs-primary-rgb: 255, 107, 44;
+    --bs-link-color: #e5571b;
+    --bs-link-color-rgb: 229, 87, 27;
+    --bs-link-hover-color: #c2440f;
+    --bs-link-hover-color-rgb: 194, 68, 15;
+    --bs-body-bg: #f5f6f8;
+    --bs-body-font-family: 'Inter', system-ui, sans-serif;
 }
 
-.quest_square {
-    display: flex;
-    flex-direction: row;
-    flex-wrap: wrap;
-    justify-content: flex-start;
+/* ---------- Buttons ----------
+   Bootstrap builds button colors from these per-button variables. */
+.btn-primary {
+    --bs-btn-bg: #ff6b2c;
+    --bs-btn-border-color: #ff6b2c;
+    --bs-btn-hover-bg: #e5571b;
+    --bs-btn-hover-border-color: #e5571b;
+    --bs-btn-active-bg: #c2440f;
+    --bs-btn-active-border-color: #c2440f;
+    --bs-btn-disabled-bg: #ff6b2c;
+    --bs-btn-disabled-border-color: #ff6b2c;
+    --bs-btn-focus-shadow-rgb: 255, 107, 44;
+    font-weight: 600;
 }
 
-.quest_square div {
-    width: 30%;
-    border: 2px solid #A9F527;
-    background-color: #EEF5EF;
-    padding: 10px;
+.btn-outline-primary {
+    --bs-btn-color: #e5571b;
+    --bs-btn-border-color: #ff6b2c;
+    --bs-btn-hover-bg: #ff6b2c;
+    --bs-btn-hover-border-color: #ff6b2c;
+    --bs-btn-active-bg: #e5571b;
+    --bs-btn-active-border-color: #e5571b;
+}
+
+.btn {
     border-radius: 8px;
-    /* margin-top: 20px; */
-    margin: 10px;
 }
 
-.quest_container {
-    display: flex;
-    gap: 20px;
+/* ---------- Navbar ---------- */
+.navbar {
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
+.brand-icon {
+    color: var(--fp-orange);
+}
+
+/* The orange line under the page you are on */
+.navbar .nav-link.active {
+    color: #fff;
+    box-shadow: inset 0 -2px 0 var(--fp-orange);
+}
+
+/* A round letter badge in place of a profile picture */
+.avatar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background-color: var(--fp-orange);
+    color: #fff;
+    font-size: 0.85rem;
+    font-weight: 700;
+}
+
+.dropdown-item:active {
+    background-color: var(--fp-orange);
+}
+
+/* ---------- Cards ----------
+   No hard border, just a soft shadow, so cards look like they float. */
+.card {
+    border: none;
+    border-radius: 12px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08), 0 4px 12px rgba(0, 0, 0, 0.04);
+}
+
+/* ---------- Forms ----------
+   The default blue glow on a focused input is changed to orange. */
+.form-control:focus,
+.form-select:focus {
+    border-color: #ffb08d;
+    box-shadow: 0 0 0 0.25rem rgba(255, 107, 44, 0.2);
+}
+
+.form-check-input:checked {
+    background-color: var(--fp-orange);
+    border-color: var(--fp-orange);
+}
+
+.form-check-input:focus {
+    border-color: #ffb08d;
+    box-shadow: 0 0 0 0.25rem rgba(255, 107, 44, 0.2);
+}
+
+/* ---------- Tables and progress bars ---------- */
+.table {
+    --bs-table-bg: #fff;
+}
+
+.table thead th {
+    color: #6c757d;
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.progress {
+    --bs-progress-bar-bg: var(--fp-orange);
+}
+
+/* ---------- Headings and footer ---------- */
+h1, h2, h3 {
+    font-weight: 700;
+}
+
+.site-footer {
+    background-color: #fff;
+    border-top: 1px solid #e5e7eb;
+    color: #6c757d;
+}
+
+/* ---------- Home page: logged out ---------- */
+
+/* The big dark banner at the top, with a hint of orange in one corner */
+.hero {
+    padding: 4.5rem 1.5rem;
+    border-radius: 16px;
+    background: radial-gradient(circle at top right, rgba(255, 107, 44, 0.45), transparent 55%), #1f2329;
+}
+
+.hero-icon {
+    font-size: 3rem;
+    color: var(--fp-orange);
+}
+
+.hero-text {
+    max-width: 560px;
+    color: rgba(255, 255, 255, 0.8);
+}
+
+/* The round orange icons on the three feature cards */
+.feature-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background-color: var(--fp-orange-light);
+    color: var(--fp-orange);
+    font-size: 1.75rem;
+}
+
+/* ---------- Home page: logged in ---------- */
+
+.role-badge {
+    background-color: var(--fp-orange-light);
+    color: var(--fp-orange-dark);
+    font-weight: 600;
+}
+
+/* The four number cards (This week, Avg speed, ...) */
+.stat-label {
+    color: #6c757d;
+    font-size: 0.85rem;
+    font-weight: 500;
+}
+
+.stat-value {
+    font-size: 1.75rem;
+    font-weight: 800;
+}
+
+.stat-value small {
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: #6c757d;
+}
+
+/* Quest Board: the orange VS circle between you and the other runner */
+.vs-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background-color: var(--fp-orange);
+    color: #fff;
+    font-weight: 800;
+}
+
+/* Quick-link cards lift up a little when you hover over them */
+.link-card {
+    transition: transform 0.15s, box-shadow 0.15s;
+}
+
+.link-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+}
+
+/* Only the title links, so buttons inside a card keep their own colors */
+.link-card h3 a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.link-icon {
+    font-size: 1.5rem;
+    color: var(--fp-orange);
+}
+
+/* ---------- Shared page pieces (Stage 3) ---------- */
+
+/* An orange icon in front of each page title */
+.page-title i {
+    color: var(--fp-orange);
+    margin-right: 0.35rem;
+}
+
+/* Shown when a list is empty ("No runs yet") */
+.empty-state {
+    text-align: center;
+    padding: 3rem 1rem;
+    color: #6c757d;
+}
+
+.empty-state i {
+    display: block;
+    font-size: 2.5rem;
+    color: #ced4da;
+    margin-bottom: 0.5rem;
+}
+
+/* The red circle with a warning icon on "Delete ...?" pages */
+.danger-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background-color: #fdecec;
+    color: #dc3545;
+    font-size: 1.75rem;
+}
+
+/* The big letter circle at the top of the profile page */
+.avatar-lg {
+    width: 72px;
+    height: 72px;
+    font-size: 2rem;
+}
+
+/* Tables inside a card: no gap at the bottom, and rounded corners */
+.card .table {
+    margin-bottom: 0;
+}
+
+.card .table-responsive,
+.card > .table {
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+/* Your own row in a table (like the leaderboard) is light orange, not Bootstrap blue */
+.table-primary {
+    --bs-table-bg: var(--fp-orange-light);
+    --bs-table-color: inherit;
+    --bs-table-border-color: #ffd9c6;
+    --bs-table-hover-bg: #ffe4d6;
+}
+
+/* Small gray "label: value" chips, like Goal and Reward on challenges */
+.info-chip {
+    display: inline-block;
+    padding: 0.25rem 0.65rem;
+    border-radius: 999px;
+    background-color: #f1f3f5;
+    font-size: 0.85rem;
+    color: #495057;
+}
+
+.info-chip i {
+    color: var(--fp-orange);
+}
+
+/* Feed: your own runs get an orange stripe on the left */
+.my-run {
+    border-left: 4px solid var(--fp-orange);
 }

@@ -4,32 +4,44 @@
 
 {% block content %}
 <div class="d-flex justify-content-between align-items-center mb-3">
-  <h2 class="mb-0">Challenges</h2>
+  <h2 class="page-title mb-0"><i class="bi bi-trophy"></i>Challenges</h2>
   {# Only organizers and admins see this button #}
   {% if can_create %}
-    <a class="btn btn-primary" href="{% url 'add_challenge' %}">Create a challenge</a>
+    <a class="btn btn-primary" href="{% url 'add_challenge' %}"><i class="bi bi-plus-lg"></i> Create a challenge</a>
   {% endif %}
 </div>
 
 <div class="row g-3">
   {% for challenge in challenges %}
-    <div class="col-md-4">
-      <div class="card h-100">
-        <div class="card-body">
+    <div class="col-md-6 col-lg-4">
+      <div class="card link-card h-100">
+        <div class="card-body d-flex flex-column">
           <h5 class="card-title">{{ challenge.title }}</h5>
-          <p class="card-text mb-1">Goal: {{ challenge.goal_miles }} mi</p>
-          <p class="card-text mb-1">Reward: {{ challenge.token_reward }} tokens</p>
-          <p class="card-text text-muted">
-            {{ challenge.start_date }} – {{ challenge.end_date }}<br>
-            {# pluralize adds the "s", unless there is exactly 1 runner #}
-            {{ challenge.members.count }} runner{{ challenge.members.count|pluralize }}
+          <p class="text-muted small mb-3">
+            <i class="bi bi-calendar-range"></i> {{ challenge.start_date|date:"M j" }} – {{ challenge.end_date|date:"M j, Y" }}
           </p>
-          <a class="btn btn-primary" href="{% url 'challenge_detail' challenge.id %}">View challenge</a>
+
+          <div class="d-flex flex-wrap gap-2 mb-3">
+            <span class="info-chip"><i class="bi bi-flag"></i> {{ challenge.goal_miles }} mi</span>
+            <span class="info-chip"><i class="bi bi-coin"></i> {{ challenge.token_reward }} tokens</span>
+            {# pluralize adds the "s", unless there is exactly 1 runner #}
+            <span class="info-chip"><i class="bi bi-people"></i> {{ challenge.members.count }} runner{{ challenge.members.count|pluralize }}</span>
+          </div>
+
+          {# mt-auto pushes the button to the bottom, so buttons line up across cards #}
+          <a class="btn btn-outline-primary mt-auto stretched-link" href="{% url 'challenge_detail' challenge.id %}">View challenge</a>
         </div>
       </div>
     </div>
   {% empty %}
-    <p class="text-muted">No challenges yet.</p>
+    <div class="col-12">
+      <div class="card">
+        <div class="empty-state">
+          <i class="bi bi-trophy"></i>
+          <p class="mb-0">No challenges yet.{% if can_create %} Create the first one!{% endif %}</p>
+        </div>
+      </div>
+    </div>
   {% endfor %}
 </div>
 {% endblock %}

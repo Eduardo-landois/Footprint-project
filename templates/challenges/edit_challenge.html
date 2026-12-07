@@ -5,43 +5,47 @@
 {% block content %}
 <div class="row justify-content-center">
   <div class="col-md-6">
-    <h2 class="mb-3">Edit challenge</h2>
+    <div class="card">
+      <div class="card-body p-4">
+        <h2 class="page-title mb-4"><i class="bi bi-pencil"></i>Edit challenge</h2>
 
-    {% if errors %}
-      <div class="alert alert-danger">
-        <ul class="mb-0">
-          {% for error in errors %}
-            <li>{{ error }}</li>
-          {% endfor %}
-        </ul>
+        {% if errors %}
+          <div class="alert alert-danger">
+            <ul class="mb-0">
+              {% for error in errors %}
+                <li>{{ error }}</li>
+              {% endfor %}
+            </ul>
+          </div>
+        {% endif %}
+
+        <form method="POST">
+          {% csrf_token %}
+
+          <label class="form-label">Title</label>
+          <input class="form-control" type="text" name="title" value="{{ title }}" maxlength="100" required>
+
+          <label class="form-label mt-3">Description (optional)</label>
+          <textarea class="form-control" name="description" rows="3">{{ description }}</textarea>
+
+          <label class="form-label mt-3">Goal (total miles)</label>
+          <input class="form-control" type="number" name="goal_miles" value="{{ goal_miles }}" step="0.01" min="1" max="9999" required>
+
+          <label class="form-label mt-3">Token Reward</label>
+          <input class="form-control" type="number" name="token_reward" value="{{ token_reward }}" min="0" required>
+
+
+          <label class="form-label mt-3">Start date</label>
+          <input class="form-control" type="date" name="start_date" value="{{ start_date }}" required>
+
+          <label class="form-label mt-3">End date</label>
+          <input class="form-control" type="date" name="end_date" value="{{ end_date }}" required>
+
+          <button class="btn btn-primary mt-4" type="submit">Save changes</button>
+          <a class="btn btn-outline-secondary mt-4" href="{% url 'challenge_detail' challenge.id %}">Cancel</a>
+        </form>
       </div>
-    {% endif %}
-
-    <form method="POST">
-      {% csrf_token %}
-
-      <label class="form-label">Title:</label>
-      <input class="form-control" type="text" name="title" value="{{ title }}" maxlength="100" required>
-
-      <label class="form-label mt-3">Description (optional):</label>
-      <textarea class="form-control" name="description" rows="3">{{ description }}</textarea>
-
-      <label class="form-label mt-3">Goal (total miles):</label>
-      <input class="form-control" type="number" name="goal_miles" value="{{ goal_miles }}" step="0.01" min="1" max="9999" required>
-
-      <label class="form-label mt-3">Token Reward:</label>
-      <input class="form-control" type="number" name="token_reward" value="{{ token_reward }}" min="0" required>
-
-
-      <label class="form-label mt-3">Start date:</label>
-      <input class="form-control" type="date" name="start_date" value="{{ start_date }}" required>
-
-      <label class="form-label mt-3">End date:</label>
-      <input class="form-control" type="date" name="end_date" value="{{ end_date }}" required>
-
-      <button class="btn btn-primary mt-3" type="submit">Save changes</button>
-      <a class="btn btn-outline-secondary mt-3" href="{% url 'challenge_detail' challenge.id %}">Cancel</a>
-    </form>
+    </div>
   </div>
 </div>
 {% endblock %}
