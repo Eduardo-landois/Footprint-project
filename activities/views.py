@@ -30,7 +30,7 @@ def check_run(date, distance, hours, minutes, seconds):
     except ValueError:
         errors.append('Enter the distance as a number, like 3.1.')
 
-
+    # isascii() matters: isdigit() alone also accepts superscript digits
     if not all(part.isascii() and part.isdigit() for part in (hours, minutes, seconds)):
         errors.append('Hours, minutes and seconds must be whole numbers.')
     elif int(hours) > 99:
@@ -82,14 +82,14 @@ def add_run(request):
                 challenge = membership.challenge
                 runs = request.user.runs.filter(created_at__gte=membership.accepted_at, date__gte=challenge.start_date, date__lte=challenge.end_date)
                 total_miles = runs.aggregate(total=Sum('distance'))['total'] or 0
-                if total_miles >= challenge.goal_miles:membership.completed_at = timezone.now()
-
-                if not membership.reward_claimed: 
-                    request.user.tokens += challenge.token_reward
-                    request.user.save(update_fields=['tokens'])
-                    membership.reward_claimed = True
-
-                membership.save(update_fields=['completed_at', 'reward_claimed'])
+                if total_miles >= challenge.goal_miles:
+                    # Goal reached: finish the challenge and pay the reward once
+                    membership.completed_at = timezone.now()
+                    if not membership.reward_claimed:
+                        request.user.tokens += challenge.token_reward
+                        request.user.save(update_fields=['tokens'])
+                        membership.reward_claimed = True
+                    membership.save(update_fields=['completed_at', 'reward_claimed'])
             return redirect('run_list')
 
     # GET, or POST with errors: show the form and keep what they typed
@@ -165,6 +165,3 @@ def delete_run(request, run_id):
         return redirect('run_list')
 
     return render(request, 'activities/delete_run.html', {'run': run})
-
-
-
