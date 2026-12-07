@@ -1,4 +1,139 @@
-/* Footprint custom styles -- Bootstrap handles most of the layout. */
+/* Footprint custom styles -- Bootstrap handles most of the layout.
+   This file only changes colors and small details so every page matches. */
+
+/* ---------- Theme colors ----------
+   Bootstrap reads these variables, so changing them here recolors
+   links, badges and anything with text-primary or bg-primary. */
+:root {
+    --fp-orange: #ff6b2c;
+    --fp-orange-dark: #e5571b;
+    --fp-orange-light: #fff1ea;
+
+    --bs-primary: #ff6b2c;
+    --bs-primary-rgb: 255, 107, 44;
+    --bs-link-color: #e5571b;
+    --bs-link-color-rgb: 229, 87, 27;
+    --bs-link-hover-color: #c2440f;
+    --bs-link-hover-color-rgb: 194, 68, 15;
+    --bs-body-bg: #f5f6f8;
+    --bs-body-font-family: 'Inter', system-ui, sans-serif;
+}
+
+/* ---------- Buttons ----------
+   Bootstrap builds button colors from these per-button variables. */
+.btn-primary {
+    --bs-btn-bg: #ff6b2c;
+    --bs-btn-border-color: #ff6b2c;
+    --bs-btn-hover-bg: #e5571b;
+    --bs-btn-hover-border-color: #e5571b;
+    --bs-btn-active-bg: #c2440f;
+    --bs-btn-active-border-color: #c2440f;
+    --bs-btn-disabled-bg: #ff6b2c;
+    --bs-btn-disabled-border-color: #ff6b2c;
+    --bs-btn-focus-shadow-rgb: 255, 107, 44;
+    font-weight: 600;
+}
+
+.btn-outline-primary {
+    --bs-btn-color: #e5571b;
+    --bs-btn-border-color: #ff6b2c;
+    --bs-btn-hover-bg: #ff6b2c;
+    --bs-btn-hover-border-color: #ff6b2c;
+    --bs-btn-active-bg: #e5571b;
+    --bs-btn-active-border-color: #e5571b;
+}
+
+.btn {
+    border-radius: 8px;
+}
+
+/* ---------- Navbar ---------- */
+.navbar {
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
+.brand-icon {
+    color: var(--fp-orange);
+}
+
+/* The orange line under the page you are on */
+.navbar .nav-link.active {
+    color: #fff;
+    box-shadow: inset 0 -2px 0 var(--fp-orange);
+}
+
+/* A round letter badge in place of a profile picture */
+.avatar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background-color: var(--fp-orange);
+    color: #fff;
+    font-size: 0.85rem;
+    font-weight: 700;
+}
+
+.dropdown-item:active {
+    background-color: var(--fp-orange);
+}
+
+/* ---------- Cards ----------
+   No hard border, just a soft shadow, so cards look like they float. */
+.card {
+    border: none;
+    border-radius: 12px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08), 0 4px 12px rgba(0, 0, 0, 0.04);
+}
+
+/* ---------- Forms ----------
+   The default blue glow on a focused input is changed to orange. */
+.form-control:focus,
+.form-select:focus {
+    border-color: #ffb08d;
+    box-shadow: 0 0 0 0.25rem rgba(255, 107, 44, 0.2);
+}
+
+.form-check-input:checked {
+    background-color: var(--fp-orange);
+    border-color: var(--fp-orange);
+}
+
+.form-check-input:focus {
+    border-color: #ffb08d;
+    box-shadow: 0 0 0 0.25rem rgba(255, 107, 44, 0.2);
+}
+
+/* ---------- Tables and progress bars ---------- */
+.table {
+    --bs-table-bg: #fff;
+}
+
+.table thead th {
+    color: #6c757d;
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.progress {
+    --bs-progress-bar-bg: var(--fp-orange);
+}
+
+/* ---------- Headings and footer ---------- */
+h1, h2, h3 {
+    font-weight: 700;
+}
+
+.site-footer {
+    background-color: #fff;
+    border-top: 1px solid #e5e7eb;
+    color: #6c757d;
+}
+
+/* ---------- Quest Board (home page) ---------- */
 .questboard {
     width: 100%;
     border: 2px solid #EEF5EF;
