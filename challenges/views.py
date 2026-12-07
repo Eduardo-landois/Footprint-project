@@ -32,7 +32,7 @@ def has_ended(challenge):
     return challenge.end_date < timezone.localdate()
 
 
-def check_challenge(title, goal_miles, start_date, end_date):
+def check_challenge(title, goal_miles, start_date, end_date, token_reward='0'):
     # Returns a list of error messages (empty list = everything is fine).
     errors = []
 
@@ -54,6 +54,11 @@ def check_challenge(title, goal_miles, start_date, end_date):
     except ValueError:
         errors.append('Pick a start date and an end date.')
 
+    # The token reward must be a whole number (0 means no reward)
+    if not (token_reward.isascii() and token_reward.isdigit()):
+        errors.append('Token reward must be a whole number, 0 or more.')
+    elif int(token_reward) > 1000000:
+        errors.append('Token reward can be at most 1,000,000.')
     return errors
 
 def get_standings(challenge):
@@ -135,11 +140,11 @@ def add_challenge(request):
         title = request.POST.get('title', '').strip()
         description = request.POST.get('description', '').strip()
         goal_miles = request.POST.get('goal_miles', '').strip()
-        token_reward = request.POST.get('token_reward', 0).strip()
+        token_reward = request.POST.get('token_reward', '0').strip() or '0'
         start_date = request.POST.get('start_date', '').strip()
         end_date = request.POST.get('end_date', '').strip()
 
-        errors = check_challenge(title, goal_miles, start_date, end_date)
+        errors = check_challenge(title, goal_miles, start_date, end_date, token_reward)
 
         if not errors:
             challenge = Challenge.objects.create(creator=request.user, title=title, description=description,
@@ -171,11 +176,11 @@ def edit_challenge(request, challenge_id):
         title = request.POST.get('title', '').strip()
         description = request.POST.get('description', '').strip()
         goal_miles = request.POST.get('goal_miles', '').strip()
-        token_reward = request.POST.get('token_reward', 0).strip()
+        token_reward = request.POST.get('token_reward', '0').strip() or '0'
         start_date = request.POST.get('start_date', '').strip()
         end_date = request.POST.get('end_date', '').strip()
 
-        errors = check_challenge(title, goal_miles, start_date, end_date)
+        errors = check_challenge(title, goal_miles, start_date, end_date, token_reward)
 
         if not errors:
             challenge.title = title
@@ -248,27 +253,5 @@ def leave_challenge(request, challenge_id):
 
     return redirect('challenge_detail', challenge_id=challenge.id)
 
-
-
-
-User = get_user_model()
-
-def quest_board(request):
-
-    runs = request.user.runs.all()
-    total_distance = sum(run.distance for run in runs)
-
-
-    other_user = User.objects.exclude(id=request.user.id).first()
-
-    if other_user:
-        other_runs = other_user.runs.all()
-        other_total_distance = sum(run.distance for run in other_runs)
-    else: 
-        other_total_distance = 0
-
-
-    return render(request, 'home.html', {'total_distance': total_distance, 
-                'other_total_distance': other_total_distance, 'other_user': other_user, 'runs': runs, 'other_runs': other_runs})
 
 

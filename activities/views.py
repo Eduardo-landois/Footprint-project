@@ -1,3 +1,4 @@
+import math
 from datetime import date as today_date
 from django.utils import timezone
 from django.db.models import Sum
@@ -17,13 +18,23 @@ def check_run(date, distance, hours, minutes, seconds):
         errors.append('Pick the date of your run.')
 
     try:
-        if float(distance) <= 0:
+        miles = float(distance)
+        if not math.isfinite(miles):
+            # float() accepts words like "nan" and "inf", which are not real distances
+            errors.append('Enter the distance as a number, like 3.1.')
+        elif miles <= 0:
             errors.append('Distance must be more than 0 miles.')
+        elif miles > 999.99:
+            # The database column holds at most 999.99
+            errors.append('Distance must be 999.99 miles or less.')
     except ValueError:
         errors.append('Enter the distance as a number, like 3.1.')
 
-    if not (hours.isdigit() and minutes.isdigit() and seconds.isdigit()):
+    # isascii() matters: isdigit() alone also accepts superscript digits
+    if not all(part.isascii() and part.isdigit() for part in (hours, minutes, seconds)):
         errors.append('Hours, minutes and seconds must be whole numbers.')
+    elif int(hours) > 99:
+        errors.append('Hours must be 99 or less.')
     elif int(minutes) > 59 or int(seconds) > 59:
         errors.append('Minutes and seconds must be 59 or less.')
     elif int(hours) + int(minutes) + int(seconds) == 0:
@@ -71,14 +82,14 @@ def add_run(request):
                 challenge = membership.challenge
                 runs = request.user.runs.filter(created_at__gte=membership.accepted_at, date__gte=challenge.start_date, date__lte=challenge.end_date)
                 total_miles = runs.aggregate(total=Sum('distance'))['total'] or 0
-                if total_miles >= challenge.goal_miles:membership.completed_at = timezone.now()
-
-                if not membership.reward_claimed: 
-                    request.user.tokens += challenge.token_reward
-                    request.user.save(update_fields=['tokens'])
-                    membership.reward_claimed = True
-
-                membership.save(update_fields=['completed_at', 'reward_claimed'])
+                if total_miles >= challenge.goal_miles:
+                    # Goal reached: finish the challenge and pay the reward once
+                    membership.completed_at = timezone.now()
+                    if not membership.reward_claimed:
+                        request.user.tokens += challenge.token_reward
+                        request.user.save(update_fields=['tokens'])
+                        membership.reward_claimed = True
+                    membership.save(update_fields=['completed_at', 'reward_claimed'])
             return redirect('run_list')
 
     # GET, or POST with errors: show the form and keep what they typed
@@ -154,6 +165,3 @@ def delete_run(request, run_id):
         return redirect('run_list')
 
     return render(request, 'activities/delete_run.html', {'run': run})
-
-
-
