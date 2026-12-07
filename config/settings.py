@@ -35,6 +35,7 @@ INSTALLED_APPS = [
     'activities',
     'challenges',
     'stats',
+    'feed',
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
