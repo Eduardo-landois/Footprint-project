@@ -6,14 +6,28 @@
 <h2 class="mb-1">Feed</h2>
 <p class="text-muted">Recent runs from everyone on Footprint.</p>
 
+<form method="POST" action="{% url 'feed_privacy' %}" class="mb-4">
+  {% csrf_token %}
+  <div class="form-check form-switch">
+    <input class="form-check-input" type="checkbox" role="switch" id="hide-name"
+           name="hide_name" {% if hide_name %}checked{% endif %}>
+    <label class="form-check-label" for="hide-name">Hide my name in the feed</label>
+  </div>
+  <button class="btn btn-sm btn-outline-primary mt-2" type="submit">Save</button>
+</form>
+
 {% for item in items %}
 <div class="card mb-3 {% if item.run.user == user %}border-primary{% endif %}">
   <div class="card-body">
     <div class="d-flex justify-content-between">
-      <strong>{{ item.run.user.username }}</strong>
+      {% if item.anonymous %}
+        <strong>Someone ran {{ item.run.distance|floatformat:2 }} miles!</strong>
+      {% else %}
+        <strong>{{ item.run.user.username }}</strong>
+      {% endif %}
       <span class="text-muted small">{{ item.run.date|date:"M j, Y" }}</span>
     </div>
-    {% if item.run.title %}<div class="mt-1">{{ item.run.title }}</div>{% endif %}
+    {% if item.run.title and not item.anonymous %}<div class="mt-1">{{ item.run.title }}</div>{% endif %}
     <div class="row text-center mt-3">
       <div class="col-4">
         <div class="fs-5 fw-bold">{{ item.run.distance|floatformat:2 }} mi</div>
