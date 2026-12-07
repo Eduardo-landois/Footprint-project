@@ -28,6 +28,7 @@ def home(request):
     weekly_distance = 0
     weekly_speed = 0
     other_user = None
+    runners = []
     other_weekly_distance = 0
     other_weekly_speed = 0
 
@@ -46,7 +47,10 @@ def home(request):
         total_seconds = sum(run.hours * 3600 + run.minutes * 60 + run.seconds for run in weekly_runs)
         if total_seconds > 0:
             weekly_speed = float(weekly_distance) / (total_seconds / 3600)
-        other_user = User.objects.exclude(id=request.user.id).first()
+        # The runner this user picked to race (None until they pick one)
+        other_user = request.user.quest_friend
+        # Everyone else, for the "pick a runner" dropdown
+        runners = User.objects.exclude(id=request.user.id).order_by('username')
         if other_user:
             other_runs = other_user.runs.filter(date__gte=week_start, date__lte=today)
             other_weekly_distance = sum(run.distance for run in other_runs)
@@ -58,9 +62,25 @@ def home(request):
     
         
     return render(request, 'home.html', {'total_distance': total_distance, 'weekly_distance': weekly_distance,
-                                          'weekly_speed': weekly_speed, 'other_user': other_user, 
+                                          'weekly_speed': weekly_speed, 'other_user': other_user, 'runners': runners,
                                           'other_weekly_distance': other_weekly_distance,
                                             'other_weekly_speed': other_weekly_speed, 'total_tokens': total_tokens})
+
+
+@login_required
+def choose_quest_friend(request):
+    # The Quest Board dropdown on the home page posts here
+    if request.method == 'POST':
+        friend_id = request.POST.get('friend', '').strip()
+        friend = None
+        if friend_id.isdigit():
+            # exclude(...) so you can't pick yourself
+            friend = User.objects.filter(id=friend_id).exclude(id=request.user.id).first()
+        # friend is None if "No one" was picked (or the id wasn't a real runner)
+        request.user.quest_friend = friend
+        request.user.save()
+
+    return redirect('home')
 
 
 def signup(request):

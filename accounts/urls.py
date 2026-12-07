@@ -10,4 +10,5 @@ urlpatterns = [
     path('profile/delete/', views.delete_account, name='delete_account'),
     path('users/', views.user_list, name='user_list'),
     path('users/<int:user_id>/role/', views.change_role, name='change_role'),
+    path('quest-friend/', views.choose_quest_friend, name='choose_quest_friend'),
 ]
