@@ -4,34 +4,36 @@
 
 {% block content %}
 <div class="row justify-content-center">
-  <div class="col-md-6">
-    <h2 class="mb-3">My profile</h2>
+  <div class="col-md-8 col-lg-6">
+    <div class="card">
+      {# Top of the card: big letter circle, username and role #}
+      <div class="card-body p-4 text-center border-bottom">
+        <span class="avatar avatar-lg">{{ user.username|first|upper }}</span>
+        <h2 class="mt-3 mb-1">{{ user.username }}</h2>
+        <span class="badge rounded-pill role-badge">{{ user.get_role_display }}</span>
+      </div>
 
-    <table class="table">
-      <tr>
-        <th>Username</th>
-        <td>{{ user.username }}</td>
-      </tr>
-      <tr>
-        <th>Name</th>
-        <td>{{ user.get_full_name|default:"Not set" }}</td>
-      </tr>
-      <tr>
-        <th>Email</th>
-        <td>{{ user.email }}</td>
-      </tr>
-      <tr>
-        <th>Role</th>
-        <td>{{ user.get_role_display }}</td>
-      </tr>
-      <tr>
-        <th>Joined</th>
-        <td>{{ user.date_joined|date:"F j, Y" }}</td>
-      </tr>
-    </table>
+      {# The account details as a list #}
+      <ul class="list-group list-group-flush">
+        <li class="list-group-item d-flex justify-content-between">
+          <span class="text-muted"><i class="bi bi-person"></i> Name</span>
+          <span>{{ user.get_full_name|default:"Not set" }}</span>
+        </li>
+        <li class="list-group-item d-flex justify-content-between">
+          <span class="text-muted"><i class="bi bi-envelope"></i> Email</span>
+          <span>{{ user.email }}</span>
+        </li>
+        <li class="list-group-item d-flex justify-content-between">
+          <span class="text-muted"><i class="bi bi-calendar"></i> Joined</span>
+          <span>{{ user.date_joined|date:"F j, Y" }}</span>
+        </li>
+      </ul>
 
-    <a class="btn btn-primary" href="{% url 'edit_profile' %}">Edit profile</a>
-     <a class="btn btn-outline-danger ms-2" href="{% url 'delete_account' %}">Delete account</a>
+      <div class="card-body p-4 d-flex justify-content-between">
+        <a class="btn btn-primary" href="{% url 'edit_profile' %}"><i class="bi bi-pencil"></i> Edit profile</a>
+        <a class="btn btn-outline-danger" href="{% url 'delete_account' %}"><i class="bi bi-trash"></i> Delete account</a>
+      </div>
+    </div>
   </div>
 </div>
 {% endblock %}

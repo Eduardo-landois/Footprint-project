@@ -214,7 +214,8 @@ h1, h2, h3 {
     box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
 }
 
-.link-card a {
+/* Only the title links, so buttons inside a card keep their own colors */
+.link-card h3 a {
     color: inherit;
     text-decoration: none;
 }
@@ -222,4 +223,84 @@ h1, h2, h3 {
 .link-icon {
     font-size: 1.5rem;
     color: var(--fp-orange);
+}
+
+/* ---------- Shared page pieces (Stage 3) ---------- */
+
+/* An orange icon in front of each page title */
+.page-title i {
+    color: var(--fp-orange);
+    margin-right: 0.35rem;
+}
+
+/* Shown when a list is empty ("No runs yet") */
+.empty-state {
+    text-align: center;
+    padding: 3rem 1rem;
+    color: #6c757d;
+}
+
+.empty-state i {
+    display: block;
+    font-size: 2.5rem;
+    color: #ced4da;
+    margin-bottom: 0.5rem;
+}
+
+/* The red circle with a warning icon on "Delete ...?" pages */
+.danger-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background-color: #fdecec;
+    color: #dc3545;
+    font-size: 1.75rem;
+}
+
+/* The big letter circle at the top of the profile page */
+.avatar-lg {
+    width: 72px;
+    height: 72px;
+    font-size: 2rem;
+}
+
+/* Tables inside a card: no gap at the bottom, and rounded corners */
+.card .table {
+    margin-bottom: 0;
+}
+
+.card .table-responsive,
+.card > .table {
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+/* Your own row in a table (like the leaderboard) is light orange, not Bootstrap blue */
+.table-primary {
+    --bs-table-bg: var(--fp-orange-light);
+    --bs-table-color: inherit;
+    --bs-table-border-color: #ffd9c6;
+    --bs-table-hover-bg: #ffe4d6;
+}
+
+/* Small gray "label: value" chips, like Goal and Reward on challenges */
+.info-chip {
+    display: inline-block;
+    padding: 0.25rem 0.65rem;
+    border-radius: 999px;
+    background-color: #f1f3f5;
+    font-size: 0.85rem;
+    color: #495057;
+}
+
+.info-chip i {
+    color: var(--fp-orange);
+}
+
+/* Feed: your own runs get an orange stripe on the left */
+.my-run {
+    border-left: 4px solid var(--fp-orange);
 }
