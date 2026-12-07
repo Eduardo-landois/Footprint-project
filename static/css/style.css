@@ -133,35 +133,93 @@ h1, h2, h3 {
     color: #6c757d;
 }
 
-/* ---------- Quest Board (home page) ---------- */
-.questboard {
-    width: 100%;
-    border: 2px solid #EEF5EF;
-    background-color: #FFFFFF;
-    padding: 20px;
-    border-radius: 10px;
-    margin-top: 20px;
+/* ---------- Home page: logged out ---------- */
 
+/* The big dark banner at the top, with a hint of orange in one corner */
+.hero {
+    padding: 4.5rem 1.5rem;
+    border-radius: 16px;
+    background: radial-gradient(circle at top right, rgba(255, 107, 44, 0.45), transparent 55%), #1f2329;
 }
 
-.quest_square {
-    display: flex;
-    flex-direction: row;
-    flex-wrap: wrap;
-    justify-content: flex-start;
+.hero-icon {
+    font-size: 3rem;
+    color: var(--fp-orange);
 }
 
-.quest_square div {
-    width: 30%;
-    border: 2px solid #A9F527;
-    background-color: #EEF5EF;
-    padding: 10px;
-    border-radius: 8px;
-    /* margin-top: 20px; */
-    margin: 10px;
+.hero-text {
+    max-width: 560px;
+    color: rgba(255, 255, 255, 0.8);
 }
 
-.quest_container {
-    display: flex;
-    gap: 20px;
+/* The round orange icons on the three feature cards */
+.feature-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background-color: var(--fp-orange-light);
+    color: var(--fp-orange);
+    font-size: 1.75rem;
+}
+
+/* ---------- Home page: logged in ---------- */
+
+.role-badge {
+    background-color: var(--fp-orange-light);
+    color: var(--fp-orange-dark);
+    font-weight: 600;
+}
+
+/* The four number cards (This week, Avg speed, ...) */
+.stat-label {
+    color: #6c757d;
+    font-size: 0.85rem;
+    font-weight: 500;
+}
+
+.stat-value {
+    font-size: 1.75rem;
+    font-weight: 800;
+}
+
+.stat-value small {
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: #6c757d;
+}
+
+/* Quest Board: the orange VS circle between you and the other runner */
+.vs-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background-color: var(--fp-orange);
+    color: #fff;
+    font-weight: 800;
+}
+
+/* Quick-link cards lift up a little when you hover over them */
+.link-card {
+    transition: transform 0.15s, box-shadow 0.15s;
+}
+
+.link-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+}
+
+.link-card a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.link-icon {
+    font-size: 1.5rem;
+    color: var(--fp-orange);
 }

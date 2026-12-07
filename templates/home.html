@@ -2,102 +2,178 @@
 
 {% block content %}
 {% if user.is_authenticated %}
-  {# Logged in: greet the user and show quick links #}
-  <h1 class="mb-1">Welcome back, {{ user.username }}!</h1>
-  <p class="text-muted">Role: {{ user.get_role_display }}</p>
+  {# ---------- Logged in: a small dashboard ---------- #}
 
-  <div class="row g-3 mt-2">
-    <div class="col-md-4">
-      <div class="card h-100">
+  {# Greeting on the left, the main action on the right #}
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+      <h1 class="mb-1">Welcome back, {{ user.username }}!</h1>
+      <span class="badge rounded-pill role-badge">{{ user.get_role_display }}</span>
+    </div>
+    <a class="btn btn-primary btn-lg" href="{% url 'add_run' %}"><i class="bi bi-plus-lg"></i> Log a run</a>
+  </div>
+
+  {# Four quick numbers about the user #}
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+      <div class="card stat-card h-100">
         <div class="card-body">
-          <h5 class="card-title">My profile</h5>
-          <p class="card-text">See and edit your account details.</p>
-          <a class="btn btn-primary" href="{% url 'profile' %}">Go to profile</a>
+          <div class="stat-label"><i class="bi bi-calendar-week"></i> This week</div>
+          <div class="stat-value">{{ weekly_distance|floatformat:2 }} <small>mi</small></div>
         </div>
       </div>
     </div>
-
-    <div class="col-md-4">
-      <div class="card h-100">
+    <div class="col-6 col-md-3">
+      <div class="card stat-card h-100">
         <div class="card-body">
-          <h5 class="card-title">My runs</h5>
-          <p class="card-text">Log and track your runs.</p>
-          <a class="btn btn-primary" href="{% url 'run_list' %}">View my runs</a>
+          <div class="stat-label"><i class="bi bi-speedometer2"></i> Avg speed</div>
+          <div class="stat-value">{{ weekly_speed|floatformat:2 }} <small>mph</small></div>
         </div>
       </div>
     </div>
-
-    <div class="col-md-4">
-      <div class="card h-100">
+    <div class="col-6 col-md-3">
+      <div class="card stat-card h-100">
         <div class="card-body">
-          <h5 class="card-title">Challenges</h5>
-          <p class="card-text">Join challenges and climb the leaderboard.</p>
-          <a class="btn btn-primary" href="{% url 'challenge_list' %}">View challenges</a>
+          <div class="stat-label"><i class="bi bi-signpost-2"></i> All-time</div>
+          <div class="stat-value">{{ total_distance|floatformat:2 }} <small>mi</small></div>
         </div>
       </div>
     </div>
+    <div class="col-6 col-md-3">
+      <div class="card stat-card h-100">
+        <div class="card-body">
+          <div class="stat-label"><i class="bi bi-coin"></i> Tokens</div>
+          <div class="stat-value">{{ total_tokens }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
 
+  {# Quest Board: you vs another runner this week (only if there is another runner) #}
+  {% if other_user %}
+    <div class="card mb-4">
+      <div class="card-body">
+        <h2 class="h5 mb-3"><i class="bi bi-lightning-charge text-primary"></i> Quest Board: this week</h2>
+        <div class="row text-center align-items-center">
+          <div class="col">
+            <div class="fw-semibold">You</div>
+            <div class="stat-value">{{ weekly_distance|floatformat:2 }} <small>mi</small></div>
+            <div class="text-muted small">{{ weekly_speed|floatformat:2 }} mph</div>
+          </div>
+          <div class="col-auto">
+            <span class="vs-badge">VS</span>
+          </div>
+          <div class="col">
+            <div class="fw-semibold">{{ other_user.username }}</div>
+            <div class="stat-value">{{ other_weekly_distance|floatformat:2 }} <small>mi</small></div>
+            <div class="text-muted small">{{ other_weekly_speed|floatformat:2 }} mph</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  {% endif %}
+
+  {# Quick links. stretched-link makes the whole card clickable, not just the text. #}
+  <h2 class="h5 mb-3">Jump to</h2>
+  <div class="row g-3">
+    <div class="col-6 col-md-4">
+      <div class="card link-card h-100">
+        <div class="card-body">
+          <i class="bi bi-stopwatch link-icon"></i>
+          <h3 class="h6 mt-2 mb-1"><a class="stretched-link" href="{% url 'run_list' %}">My runs</a></h3>
+          <p class="text-muted small mb-0">Log and track your runs.</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-md-4">
+      <div class="card link-card h-100">
+        <div class="card-body">
+          <i class="bi bi-trophy link-icon"></i>
+          <h3 class="h6 mt-2 mb-1"><a class="stretched-link" href="{% url 'challenge_list' %}">Challenges</a></h3>
+          <p class="text-muted small mb-0">Join a challenge and climb the leaderboard.</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-md-4">
+      <div class="card link-card h-100">
+        <div class="card-body">
+          <i class="bi bi-people link-icon"></i>
+          <h3 class="h6 mt-2 mb-1"><a class="stretched-link" href="{% url 'feed' %}">Feed</a></h3>
+          <p class="text-muted small mb-0">See what other runners are up to.</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-md-4">
+      <div class="card link-card h-100">
+        <div class="card-body">
+          <i class="bi bi-bar-chart link-icon"></i>
+          <h3 class="h6 mt-2 mb-1"><a class="stretched-link" href="{% url 'stats_dashboard' %}">My stats</a></h3>
+          <p class="text-muted small mb-0">Pace, weekly miles and personal records.</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-md-4">
+      <div class="card link-card h-100">
+        <div class="card-body">
+          <i class="bi bi-person link-icon"></i>
+          <h3 class="h6 mt-2 mb-1"><a class="stretched-link" href="{% url 'profile' %}">Profile</a></h3>
+          <p class="text-muted small mb-0">See and edit your account details.</p>
+        </div>
+      </div>
+    </div>
+    {# Only admins (or superusers) see this card #}
     {% if user.role == 'admin' or user.is_superuser %}
-      <div class="col-md-4">
-        <div class="card h-100">
+      <div class="col-6 col-md-4">
+        <div class="card link-card h-100">
           <div class="card-body">
-            <h5 class="card-title">Manage users</h5>
-            <p class="card-text">See all users and change their roles.</p>
-            <a class="btn btn-primary" href="{% url 'user_list' %}">Manage users</a>
+            <i class="bi bi-people-fill link-icon"></i>
+            <h3 class="h6 mt-2 mb-1"><a class="stretched-link" href="{% url 'user_list' %}">Manage users</a></h3>
+            <p class="text-muted small mb-0">See all users and change their roles.</p>
           </div>
         </div>
       </div>
     {% endif %}
   </div>
 
+{% else %}
+  {# ---------- Logged out: explain Footprint and point to sign up / log in ---------- #}
+  <div class="hero text-center text-white mb-5">
+    <i class="bi bi-person-walking hero-icon"></i>
+    <h1 class="display-4 fw-bold mt-2">Leave your mark.</h1>
+    <p class="lead mx-auto hero-text">Footprint is a social running app. Log your runs, join challenges, and climb the leaderboard.</p>
+    <a class="btn btn-primary btn-lg me-2" href="{% url 'signup' %}">Sign up, it's free</a>
+    <a class="btn btn-outline-light btn-lg" href="{% url 'login' %}">Log in</a>
+  </div>
 
-
-  <div class="questboard">
-    <h2 class="mb-3">Quest Board</h2>
-    <div class="quest_square">
-
-      <div>
-        <h3>Weekly Distance</h3>
-        <p> Your distance: {{ weekly_distance | floatformat:2 }} miles </p>
-          {{ other_user.username }}'s distance: 
-          {{ other_weekly_distance | floatformat:2 }} miles
-        </p>
-      </div>
-  
-      <div>
-        <h3>Average Speed</h3>
-        <p> Your speed: {{ weekly_speed | floatformat:2 }} mph</p>
-
-        <p> 
-          {{ other_user.username }}'s speed: 
-          {{ other_weekly_speed | floatformat:2 }} mph
-        </p>
-      </div>
-
-        <div>
-          <h3>Total Tokens</h3>
-          <p> Your total tokens: {{ total_tokens }}</p>
+  {# Three cards that show what you can do #}
+  <div class="row g-4 text-center">
+    <div class="col-md-4">
+      <div class="card h-100">
+        <div class="card-body p-4">
+          <i class="bi bi-stopwatch feature-icon"></i>
+          <h2 class="h5 mt-3">Log your runs</h2>
+          <p class="text-muted mb-0">Save the distance and time of every run and watch your miles add up.</p>
         </div>
-
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card h-100">
+        <div class="card-body p-4">
+          <i class="bi bi-trophy feature-icon"></i>
+          <h2 class="h5 mt-3">Join challenges</h2>
+          <p class="text-muted mb-0">Take on mileage goals with other runners and earn tokens.</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card h-100">
+        <div class="card-body p-4">
+          <i class="bi bi-bar-chart feature-icon"></i>
+          <h2 class="h5 mt-3">Track your progress</h2>
+          <p class="text-muted mb-0">See your pace, weekly miles and personal records on your stats page.</p>
+        </div>
+      </div>
     </div>
   </div>
-
-  
-
-
-</div>
-
-{% else %}
-  {# Logged out: explain Footprint and point to sign up / log in #}
-  <div class="py-5 text-center">
-    <h1 class="display-5 fw-bold">Leave your mark.</h1>
-    <p class="lead">Footprint is a social running app. Log your runs, join challenges, and climb the leaderboard.</p>
-    <a class="btn btn-primary btn-lg me-2" href="{% url 'signup' %}">Sign up</a>
-    <a class="btn btn-outline-secondary btn-lg" href="{% url 'login' %}">Log in</a>
-  </div>
-</div>
 {% endif %}
-
-
-
 {% endblock %}
