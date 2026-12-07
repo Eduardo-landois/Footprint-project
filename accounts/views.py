@@ -11,7 +11,7 @@ from django.db.models import Sum
 from django.utils import timezone
 from datetime import timedelta
 
-from challenges.models import Challenge
+from challenges.models import Challenge, ChallengeMembership
 
 # Always get the user model this way, so it points at our custom accounts.User
 User = get_user_model()
@@ -54,9 +54,9 @@ def home(request):
             if other_seconds > 0:
                 other_weekly_speed = float(other_weekly_distance) / (other_seconds / 3600)
 
-        total_tokens = Challenge.objects.aggregate(total=Sum('token_reward'))['total'] or 0
-    
-        
+        # total_tokens = Challenge.objects.aggregate(total=Sum('token_reward'))['total'] or 0
+        total_tokens = ChallengeMembership.objects.filter(user=request.user, completed_at__isnull=False).aggregate(total=Sum('challenge__token_reward'))['total'] or 0
+     
     return render(request, 'home.html', {'total_distance': total_distance, 'weekly_distance': weekly_distance,
                                           'weekly_speed': weekly_speed, 'other_user': other_user, 
                                           'other_weekly_distance': other_weekly_distance,

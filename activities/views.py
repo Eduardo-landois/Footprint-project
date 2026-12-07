@@ -1,5 +1,7 @@
 from datetime import date as today_date
-
+from django.utils import timezone
+from django.db.models import Sum
+from challenges.models import ChallengeMembership
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import get_object_or_404, redirect, render
 
@@ -63,6 +65,20 @@ def add_run(request):
         if not errors:
             Run.objects.create(user=request.user, title=title, date=date, distance=distance,
                                hours=hours, minutes=minutes, seconds=seconds, notes=notes)
+
+            membership = ChallengeMembership.objects.filter(user=request.user, completed_at__isnull=True).select_related('challenge')
+            for membership in membership:
+                challenge = membership.challenge
+                runs = request.user.runs.filter(created_at__gte=membership.accepted_at, date__gte=challenge.start_date, date__lte=challenge.end_date)
+                total_miles = runs.aggregate(total=Sum('distance'))['total'] or 0
+                if total_miles >= challenge.goal_miles:membership.completed_at = timezone.now()
+
+                if not membership.reward_claimed: 
+                    request.user.tokens += challenge.token_reward
+                    request.user.save(update_fields=['tokens'])
+                    membership.reward_claimed = True
+
+                membership.save(update_fields=['completed_at', 'reward_claimed'])
             return redirect('run_list')
 
     # GET, or POST with errors: show the form and keep what they typed

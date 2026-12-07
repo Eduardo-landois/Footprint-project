@@ -28,6 +28,8 @@ class ChallengeMembership(models.Model):
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
     challenge = models.ForeignKey(Challenge, on_delete=models.CASCADE, related_name='memberships')
     accepted_at = models.DateTimeField(auto_now_add=True)
+    reward_claimed = models.BooleanField(default=False) 
+    completed_at = models.DateTimeField(null=True, blank=True)   
 
     class Meta:
         unique_together = ('user', 'challenge')  # Prevent duplicate memberships

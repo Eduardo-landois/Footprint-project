@@ -3,6 +3,7 @@ from django.db import models
 
 
 class User(AbstractUser):
+    tokens = models.PositiveIntegerField(default=0)  # number of tokens the user has earned
     class Role(models.TextChoices):
         RUNNER = "runner", "Runner"     # Logs runs and joins challenges
         ORGANIZER = "organizer", "Challenge Organizer"      # Can also create and manage challenges
@@ -13,6 +14,7 @@ class User(AbstractUser):
     # choices: only the three roles above are allowed (shows as a dropdown in admin).
     # default: new users are Runners unless changed.
     role = models.CharField(max_length=20, choices=Role.choices, default=Role.RUNNER)
+    
 
     def __str__(self):
         # How a user appears as text (admin panel, dropdowns).
