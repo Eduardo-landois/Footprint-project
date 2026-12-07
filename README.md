@@ -64,6 +64,12 @@ Open http://localhost:8000/ in the browser (admin panel at `/admin`). After pull
 
 <br/>
 
+## Testing
+
+Run all automated tests (115 tests covering accounts, activities, challenges, stats and the feed):
+
+    python manage.py test
+
 
 ## Team workflow
 
@@ -80,7 +86,7 @@ Open http://localhost:8000/ in the browser (admin panel at `/admin`). After pull
 | 3 | Challenges | Done |
 | 4 | Leaderboards | Done |
 | 5 | Social feed | Done |
-| 6 | Testing, user manual, final demo | User manual done. Testing in progress|
+| 6 | Testing, user manual, final demo | User manual done. Testing done.|
 
 ## Documentation
 - [User Stories](documents/Footprint-User-Stories.txt)
